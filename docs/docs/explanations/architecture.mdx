@@ -1,0 +1,61 @@
+---
+title: Architecture
+description: Global view of the project's architecture
+sidebar_position: 2
+---
+
+# Nebula App's Architecture
+
+The application has two main parts: the graph engine (core) and the editor.
+Modules provide capabilities that the editor uses to work with the graph and
+present it to the user.
+
+- **Core** owns the graph data and provides the operations needed to manipulate
+  it.
+- **Modules** package capabilities such as node and type definitions,
+  compiler integration, and node presentation. Every module provides type-list
+  and node-list capabilities; validation, import/export, and rendering are
+  optional capabilities.
+- **Editor** is the application interface between the user and the core. It
+  manages module loading and unloading, consumes the modules' capabilities,
+  and provides editor services such as compilation and graph checking.
+
+Rendering is similar to HTML and CSS: a module's renderer capability describes
+how its nodes should look and behave, while the editor applies that description
+to the graph.
+
+See the [module system guide](../references/module-system.mdx) for capability responsibilities,
+load order, and dynamic-library lifecycle details.
+
+```mermaid
+flowchart TB
+    User[User] --> Editor
+
+    subgraph Editor["Editor"]
+        UI["User interface"]
+        Services["Editor services<br/>Compilation · graph checking"]
+        ModuleLifecycle["Module loading and unloading"]
+    end
+
+    subgraph Core["Graph engine / core"]
+        Graph["Graph data and graph operations"]
+    end
+
+    subgraph Modules["Modules"]
+        subgraph Required["Required capabilities"]
+            Types["Type-list capability<br/>Provides module types"]
+            Nodes["Node-list capability<br/>Lists nodes and functionality"]
+        end
+
+        subgraph Optional["Optional capabilities"]
+            Validation["Validation capability<br/>Checks graph for errors"]
+            Exporter["Exporter capability<br/>Exports graph to code"]
+            Importer["Importer capability<br/>Imports code into graph"]
+            Renderer["Renderer capability<br/>Describes node display and interaction"]
+        end
+    end
+
+    Editor -->|graph edits and requests| Core
+    Core -->|graph state and operations| Editor
+    Modules ==>|provides capabilities| Editor
+```
