@@ -42,7 +42,7 @@ export default function Home(): ReactNode {
           src={exampleImg}
           alt="Nebula "
         />
-        <p><b>Get started:</b> <Link href='tutorials/installation'>install it</Link> on Windows, macOS or Linux, then follow the <Link href='how-to-guides/first-program'>first program guide</Link>.</p>
+        <p><b>Get started:</b> <Link href='/docs/how-to-guides/installation'>install it</Link> on Windows, macOS or Linux, then follow the <Link href='/docs/how-to-guides/first-program'>first program guide</Link>.</p>
       </header>
 
       <main className="container padding-vert--lg text--center">
