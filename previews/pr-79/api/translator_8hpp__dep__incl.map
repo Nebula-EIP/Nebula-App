@@ -1,0 +1,26 @@
+<map id="src/editor/i18n/translator.hpp" name="src/editor/i18n/translator.hpp">
+<area shape="rect" id="Node000001" title="Header file for the Translator class, which provides internationalization (i18n) support by loading t..." alt="" coords="276,5,484,33"/>
+<area shape="rect" id="Node000002" href="$application_8hpp.html" title="Declaration of the Application class, which manages the main loop, window, and module loading for the..." alt="" coords="281,182,468,210"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="404,42,418,60,428,80,432,103,428,127,410,159,389,184,386,180,406,156,422,125,427,103,422,82,413,63,403,47"/>
+<area shape="rect" id="Node000005" href="$translator_8cpp.html" title="Implementation of the Translator class, which provides internationalization (i18n)." alt="" coords="205,90,413,117"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="361,43,322,91,318,87,357,47"/>
+<area shape="rect" id="Node000006" href="$component__adapter_8hpp.html" title="Draws the components a module describes for a node and turns user input on them into the components&#39; ..." alt="" coords="5,81,181,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="317,40,170,83,168,78,321,36"/>
+<area shape="rect" id="Node000008" href="$node__picker_8hpp.html" title="Declaration of the NodePicker class, the searchable tree of the nodes provided by the loaded modules,..." alt="" coords="487,81,622,126"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="422,37,511,80,505,81,421,43"/>
+<area shape="rect" id="Node000003" href="$application_8cpp.html" title="Implementation of the Application class, which manages the main loop, window, and module loading for ..." alt="" coords="371,275,556,302"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="399,219,454,275,448,274,397,223"/>
+<area shape="rect" id="Node000004" href="$main_8cpp.html" title="Main entry point for the editor application." alt="" coords="201,275,348,302"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="352,219,290,277,287,272,347,221"/>
+<area shape="poly" id="edge6_Node000006_Node000002" title=" " alt="" coords="175,128,335,180,331,183,175,134"/>
+<area shape="rect" id="Node000007" href="$component__adapter_8cpp.html" title="Draws the components a module describes for a node and turns user input on them into the components&#39; ..." alt="" coords="5,174,181,218"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="94,139,96,174,90,173,92,144"/>
+<area shape="poly" id="edge9_Node000008_Node000002" title=" " alt="" coords="500,132,401,184,399,179,495,134"/>
+<area shape="rect" id="Node000009" href="$link__drop_8hpp.html" title="A link dragged from a pin and released on empty canvas: the nodes that can be linked to the pin,..." alt="" coords="491,174,618,218"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="556,139,557,175,552,172,553,143"/>
+<area shape="rect" id="Node000011" href="$node__picker_8cpp.html" title="Implementation of the NodePicker class." alt="" coords="642,174,776,218"/>
+<area shape="poly" id="edge13_Node000008_Node000011" title=" " alt="" coords="605,131,675,173,670,173,604,137"/>
+<area shape="poly" id="edge11_Node000009_Node000003" title=" " alt="" coords="525,228,478,277,476,272,520,230"/>
+<area shape="rect" id="Node000010" href="$link__drop_8cpp.html" title="Implementation of the link drop helpers." alt="" coords="580,266,707,311"/>
+<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="587,227,625,267,620,265,585,232"/>
+</map>
