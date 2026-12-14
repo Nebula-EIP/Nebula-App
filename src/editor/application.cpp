@@ -118,9 +118,8 @@ void Application::DrawInitialFrame() {
                          []() {
                              utils::DrawTextExWrapped(
                                  i18n::Tr("loading.module").c_str(),
-                                 kLoadingTextPosition,
-                                 kLoadingTextPosition, kLoadingTextSize,
-                                 kSpacing,
+                                 kLoadingTextPosition, kLoadingTextPosition,
+                                 kLoadingTextSize, kSpacing,
                                  palette::Get().canvas_.loading_text_);
                          },
                      .draw_node_content_ = {},
@@ -245,124 +244,124 @@ void Application::LoadModules() {
     });
 }
 
-//void Application::BuildMenus() {
-//    // Register actions
-//    actions::ActionManager &am = action_manager_;
+// void Application::BuildMenus() {
+//     // Register actions
+//     actions::ActionManager &am = action_manager_;
 //
-//    am.RegisterAction({"view.recenter",
-//                       "Recenter",
-//                       {utils::WrappedKey::kNone, false, false, false},
-//                       [this] { RecenterView(); }});
+//     am.RegisterAction({"view.recenter",
+//                        "Recenter",
+//                        {utils::WrappedKey::kNone, false, false, false},
+//                        [this] { RecenterView(); }});
 //
-//    am.RegisterAction({"view.reset_zoom",
-//                       "Zoom 100 %",
-//                       {utils::WrappedKey::kNone, false, false, false},
-//                       [this] { ResetZoom(); }});
+//     am.RegisterAction({"view.reset_zoom",
+//                        "Zoom 100 %",
+//                        {utils::WrappedKey::kNone, false, false, false},
+//                        [this] { ResetZoom(); }});
 //
-//    am.RegisterAction({"node.add_menu",
-//                       "Add Node",
-//                       {utils::WrappedKey::kA, false, true, false},  // Shift+A
-//                       [this] {
-//                           // Nodes appear where the menu was opened, not
-//                           // where the entry is clicked.
-//                           OpenNodePicker(
-//                               cursor_position_,
-//                               camera_.ScreenToWorld(cursor_position_));
-//                       }});
+//     am.RegisterAction({"node.add_menu",
+//                        "Add Node",
+//                        {utils::WrappedKey::kA, false, true, false},  //
+//                        Shift+A [this] {
+//                            // Nodes appear where the menu was opened, not
+//                            // where the entry is clicked.
+//                            OpenNodePicker(
+//                                cursor_position_,
+//                                camera_.ScreenToWorld(cursor_position_));
+//                        }});
 //
-//    am.RegisterAction({"graph.validate",
-//                       "Check Graph",
-//                       {utils::WrappedKey::kNone, false, false, false},
-//                       [this] { (void)ValidateGraph(); }});
+//     am.RegisterAction({"graph.validate",
+//                        "Check Graph",
+//                        {utils::WrappedKey::kNone, false, false, false},
+//                        [this] { (void)ValidateGraph(); }});
 //
-//    am.RegisterAction({"file.new",
-//                       "New",
-//                       {utils::WrappedKey::kN, true, false, false},
-//                       [this] { NewProject(); }});
-//    am.RegisterAction({"file.open",
-//                       "Open...",
-//                       {utils::WrappedKey::kO, true, false, false},
-//                       [this] { OpenProject(); }});
-//    am.RegisterAction({"file.save",
-//                       "Save",
-//                       {utils::WrappedKey::kS, true, false, false},
-//                       [this] { SaveProject(false); }});
-//    am.RegisterAction({"file.save_as",
-//                       "Save as...",
-//                       {utils::WrappedKey::kS, true, true, false},
-//                       [this] { SaveProject(true); }});
-//    // Quit also asks about unsaved changes.
-//    am.RegisterAction({"app.quit",
-//                       "Quit",
-//                       {utils::WrappedKey::kNone, false, false, false},
-//                       [this] {
-//                           if (ConfirmDiscardChanges()) {
-//                               should_quit_ = true;
-//                           }
-//                       }});
+//     am.RegisterAction({"file.new",
+//                        "New",
+//                        {utils::WrappedKey::kN, true, false, false},
+//                        [this] { NewProject(); }});
+//     am.RegisterAction({"file.open",
+//                        "Open...",
+//                        {utils::WrappedKey::kO, true, false, false},
+//                        [this] { OpenProject(); }});
+//     am.RegisterAction({"file.save",
+//                        "Save",
+//                        {utils::WrappedKey::kS, true, false, false},
+//                        [this] { SaveProject(false); }});
+//     am.RegisterAction({"file.save_as",
+//                        "Save as...",
+//                        {utils::WrappedKey::kS, true, true, false},
+//                        [this] { SaveProject(true); }});
+//     // Quit also asks about unsaved changes.
+//     am.RegisterAction({"app.quit",
+//                        "Quit",
+//                        {utils::WrappedKey::kNone, false, false, false},
+//                        [this] {
+//                            if (ConfirmDiscardChanges()) {
+//                                should_quit_ = true;
+//                            }
+//                        }});
 //
-//    // Build top bar
-//    top_bar_.AddMenu("File")
-//        .AddAction(am.GetAction("file.new")->display_name_,
-//                   am.GetAction("file.new")->callback_,
-//                   am.GetAction("file.new")->shortcut_.ToString())
-//        .AddAction(am.GetAction("file.open")->display_name_,
-//                   am.GetAction("file.open")->callback_,
-//                   am.GetAction("file.open")->shortcut_.ToString())
-//        .AddAction(am.GetAction("file.save")->display_name_,
-//                   am.GetAction("file.save")->callback_,
-//                   am.GetAction("file.save")->shortcut_.ToString())
-//        .AddAction(am.GetAction("file.save_as")->display_name_,
-//                   am.GetAction("file.save_as")->callback_,
-//                   am.GetAction("file.save_as")->shortcut_.ToString())
-//        .AddSeparator()
-//        .AddAction(am.GetAction("app.quit")->display_name_,
-//                   am.GetAction("app.quit")->callback_,
-//                   am.GetAction("app.quit")->shortcut_.ToString());
+//     // Build top bar
+//     top_bar_.AddMenu("File")
+//         .AddAction(am.GetAction("file.new")->display_name_,
+//                    am.GetAction("file.new")->callback_,
+//                    am.GetAction("file.new")->shortcut_.ToString())
+//         .AddAction(am.GetAction("file.open")->display_name_,
+//                    am.GetAction("file.open")->callback_,
+//                    am.GetAction("file.open")->shortcut_.ToString())
+//         .AddAction(am.GetAction("file.save")->display_name_,
+//                    am.GetAction("file.save")->callback_,
+//                    am.GetAction("file.save")->shortcut_.ToString())
+//         .AddAction(am.GetAction("file.save_as")->display_name_,
+//                    am.GetAction("file.save_as")->callback_,
+//                    am.GetAction("file.save_as")->shortcut_.ToString())
+//         .AddSeparator()
+//         .AddAction(am.GetAction("app.quit")->display_name_,
+//                    am.GetAction("app.quit")->callback_,
+//                    am.GetAction("app.quit")->shortcut_.ToString());
 //
-//    top_bar_.AddMenu("Édition")
-//        .AddAction("Couper (Ctrl+X)", [this] { CutSelection(); })
-//        .AddAction("Copier (Ctrl+C)", [this] { CopySelection(); })
-//        .AddAction("Coller (Ctrl+V)",
-//                   [this] {
-//                       // From the menu the cursor is on the menu: paste in
-//                       // the middle of the view instead.
-//                       PasteClipboard(camera_.ScreenToWorld(CanvasCenter()));
-//                   })
-//        .AddSeparator()
-//        .AddAction("Dupliquer (Ctrl+D)", [this] { DuplicateSelection(); })
-//        .AddAction("Supprimer (Suppr)", [this] { DeleteSelection(); });
+//     top_bar_.AddMenu("Édition")
+//         .AddAction("Couper (Ctrl+X)", [this] { CutSelection(); })
+//         .AddAction("Copier (Ctrl+C)", [this] { CopySelection(); })
+//         .AddAction("Coller (Ctrl+V)",
+//                    [this] {
+//                        // From the menu the cursor is on the menu: paste in
+//                        // the middle of the view instead.
+//                        PasteClipboard(camera_.ScreenToWorld(CanvasCenter()));
+//                    })
+//         .AddSeparator()
+//         .AddAction("Dupliquer (Ctrl+D)", [this] { DuplicateSelection(); })
+//         .AddAction("Supprimer (Suppr)", [this] { DeleteSelection(); });
 //
-//    top_bar_.AddMenu("Affichage")
-//        .AddAction(am.GetAction("view.recenter")->display_name_,
-//                   am.GetAction("view.recenter")->callback_,
-//                   am.GetAction("view.recenter")->shortcut_.ToString())
-//        .AddAction(am.GetAction("view.reset_zoom")->display_name_,
-//                   am.GetAction("view.reset_zoom")->callback_,
-//                   am.GetAction("view.reset_zoom")->shortcut_.ToString());
+//     top_bar_.AddMenu("Affichage")
+//         .AddAction(am.GetAction("view.recenter")->display_name_,
+//                    am.GetAction("view.recenter")->callback_,
+//                    am.GetAction("view.recenter")->shortcut_.ToString())
+//         .AddAction(am.GetAction("view.reset_zoom")->display_name_,
+//                    am.GetAction("view.reset_zoom")->callback_,
+//                    am.GetAction("view.reset_zoom")->shortcut_.ToString());
 //
-//    // Opened from the bar, the picker hangs under the menu title and the
-//    // nodes appear in the middle of the view: the cursor is on the bar.
-//    const std::size_t kNodeMenu = top_bar_.Menus().size();
-//    top_bar_.AddMenu("Node")
-//        .AddAction(
-//            am.GetAction("node.add_menu")->display_name_,
-//            [this, kNodeMenu] {
-//                const utils::WrappedRectangle kTitle =
-//                    top_bar_.TitleRect(kNodeMenu);
-//                const utils::WrappedVector2 kCenter =
-//                    camera_.ScreenToWorld(CanvasCenter());
-//                OpenNodePicker(
-//                    {kTitle.x_, top_bar_.Height()},
-//                    FreeSpawnPosition({kCenter.x_ - kNodeHalfWidth,
-//                                       kCenter.y_ - kNodeHalfHeight}));
-//            },
-//            am.GetAction("node.add_menu")->shortcut_.ToString())
-//        .AddSeparator()
-//        .AddAction(am.GetAction("graph.validate")->display_name_,
-//                   am.GetAction("graph.validate")->callback_,
-//                   am.GetAction("graph.validate")->shortcut_.ToString());
-//}
+//     // Opened from the bar, the picker hangs under the menu title and the
+//     // nodes appear in the middle of the view: the cursor is on the bar.
+//     const std::size_t kNodeMenu = top_bar_.Menus().size();
+//     top_bar_.AddMenu("Node")
+//         .AddAction(
+//             am.GetAction("node.add_menu")->display_name_,
+//             [this, kNodeMenu] {
+//                 const utils::WrappedRectangle kTitle =
+//                     top_bar_.TitleRect(kNodeMenu);
+//                 const utils::WrappedVector2 kCenter =
+//                     camera_.ScreenToWorld(CanvasCenter());
+//                 OpenNodePicker(
+//                     {kTitle.x_, top_bar_.Height()},
+//                     FreeSpawnPosition({kCenter.x_ - kNodeHalfWidth,
+//                                        kCenter.y_ - kNodeHalfHeight}));
+//             },
+//             am.GetAction("node.add_menu")->shortcut_.ToString())
+//         .AddSeparator()
+//         .AddAction(am.GetAction("graph.validate")->display_name_,
+//                    am.GetAction("graph.validate")->callback_,
+//                    am.GetAction("graph.validate")->shortcut_.ToString());
+// }
 
 void Application::RecenterView() {
     utils::WrappedVector2 center{0.0F, 0.0F};
@@ -421,7 +420,8 @@ std::optional<core::NodeId> Application::CreateNode(
         // the module's default values.
         config = module->Nodes()->GetNodeConfiguration(type);
     } catch (const std::exception &error) {
-        ShowError(i18n::Tr("error.create_node", kDescriptor->name_, error.what()));
+        ShowError(
+            i18n::Tr("error.create_node", kDescriptor->name_, error.what()));
         return std::nullopt;
     }
 
@@ -483,11 +483,11 @@ utils::WrappedVector2 Application::SpawnPosition() const {
 }
 
 void Application::ProcessInput() {
-    if (!pending_language_.empty()){
+    if (!pending_language_.empty()) {
         if (i18n::Translator::GetInstance().SetLanguage(pending_language_)) {
             BuildTopBar();
-            // Node picker entries / node titles use names too: refresh them here
-            // if you want them translated (see below).
+            // Node picker entries / node titles use names too: refresh them
+            // here if you want them translated (see below).
         }
         pending_language_.clear();
     }
@@ -987,8 +987,7 @@ bool Application::ValidateGraph() {
         return false;
     }
 
-    notifications_.Push(i18n::Tr("info.graph_valid"),
-                        utils::GetTimeWrapped());
+    notifications_.Push(i18n::Tr("info.graph_valid"), utils::GetTimeWrapped());
     return true;
 }
 
@@ -1226,7 +1225,8 @@ void Application::OpenProject() {
         const auto kDescriptor = node_catalog_.GetNode(node.type_);
         if (!kDescriptor || (!node.type_name_.empty() &&
                              kDescriptor->name_ != node.type_name_)) {
-            ShowError(i18n::Tr("error.open_unknown_node", node.id_, node.type_name_));
+            ShowError(
+                i18n::Tr("error.open_unknown_node", node.id_, node.type_name_));
             return;
         }
     }
@@ -1310,10 +1310,9 @@ void Application::BuildTopBar() {
     top_bar_.AddMenu(Tr("menu.edit"))
         .AddAction(Tr("action.edit_cut"), [this] { CutSelection(); })
         .AddAction(Tr("action.edit_copy"), [this] { CopySelection(); })
-        .AddAction(Tr("action.edit_paste"),
-                   [this] {
-                       PasteClipboard(camera_.ScreenToWorld(CanvasCenter()));
-                   })
+        .AddAction(
+            Tr("action.edit_paste"),
+            [this] { PasteClipboard(camera_.ScreenToWorld(CanvasCenter())); })
         .AddSeparator()
         .AddAction(Tr("action.edit_duplicate"),
                    [this] { DuplicateSelection(); })
@@ -1350,45 +1349,53 @@ void Application::BuildTopBar() {
     const auto &translator = i18n::Translator::GetInstance();
     for (const i18n::LanguageInfo &lang : translator.Languages()) {
         const bool kActive = lang.code_ == translator.CurrentLanguage();
-        language.AddAction((kActive ? "> " : "  ") + lang.name_,
-                           [this, code = lang.code_] {
-                               pending_language_ = code;
-                           });
+        language.AddAction(
+            (kActive ? "> " : "  ") + lang.name_,
+            [this, code = lang.code_] { pending_language_ = code; });
     }
 }
 
 void Application::RegisterActions() {
     actions::ActionManager &am = action_manager_;
 
-    am.RegisterAction({"view.recenter", "action.view_recenter",
+    am.RegisterAction({"view.recenter",
+                       "action.view_recenter",
                        {utils::WrappedKey::kNone, false, false, false},
                        [this] { RecenterView(); }});
-    am.RegisterAction({"view.reset_zoom", "action.view_reset_zoom",
+    am.RegisterAction({"view.reset_zoom",
+                       "action.view_reset_zoom",
                        {utils::WrappedKey::kNone, false, false, false},
                        [this] { ResetZoom(); }});
-    am.RegisterAction({"node.add_menu", "action.node_add",
+    am.RegisterAction({"node.add_menu",
+                       "action.node_add",
                        {utils::WrappedKey::kA, false, true, false},
                        [this] {
                            OpenNodePicker(
                                cursor_position_,
                                camera_.ScreenToWorld(cursor_position_));
                        }});
-    am.RegisterAction({"graph.validate", "action.graph_validate",
+    am.RegisterAction({"graph.validate",
+                       "action.graph_validate",
                        {utils::WrappedKey::kNone, false, false, false},
                        [this] { (void)ValidateGraph(); }});
-    am.RegisterAction({"file.new", "action.file_new",
+    am.RegisterAction({"file.new",
+                       "action.file_new",
                        {utils::WrappedKey::kN, true, false, false},
                        [this] { NewProject(); }});
-    am.RegisterAction({"file.open", "action.file_open",
+    am.RegisterAction({"file.open",
+                       "action.file_open",
                        {utils::WrappedKey::kO, true, false, false},
                        [this] { OpenProject(); }});
-    am.RegisterAction({"file.save", "action.file_save",
+    am.RegisterAction({"file.save",
+                       "action.file_save",
                        {utils::WrappedKey::kS, true, false, false},
                        [this] { SaveProject(false); }});
-    am.RegisterAction({"file.save_as", "action.file_save_as",
+    am.RegisterAction({"file.save_as",
+                       "action.file_save_as",
                        {utils::WrappedKey::kS, true, true, false},
                        [this] { SaveProject(true); }});
-    am.RegisterAction({"app.quit", "action.app_quit",
+    am.RegisterAction({"app.quit",
+                       "action.app_quit",
                        {utils::WrappedKey::kNone, false, false, false},
                        [this] {
                            if (ConfirmDiscardChanges()) {

@@ -7,7 +7,6 @@
  * @date Created on 28-11-2026
  */
 
-
 #include "i18n/translator.hpp"
 
 #include <algorithm>
@@ -18,10 +17,10 @@ namespace i18n {
 namespace {
 
 std::string Trim(std::string_view s) {
-    const auto first = s.find_first_not_of(" \t");
-    if (first == std::string_view::npos) return {};
-    const auto last = s.find_last_not_of(" \t");
-    return std::string(s.substr(first, last - first + 1));
+    const auto kFirst = s.find_first_not_of(" \t");
+    if (kFirst == std::string_view::npos) return {};
+    const auto kLast = s.find_last_not_of(" \t");
+    return std::string(s.substr(kFirst, kLast - kFirst + 1));
 }
 
 std::string ParseValue(std::string value) {
@@ -30,25 +29,25 @@ std::string ParseValue(std::string value) {
         // Double quotes: find the closing quote, handle escapes.
         std::string out;
         for (std::size_t i = 1; i < value.size(); ++i) {
-            const char c = value[i];
-            if (c == '\\' && i + 1 < value.size()) {
-                const char n = value[++i];
-                out += (n == 'n') ? '\n' : (n == 't') ? '\t' : n;
-            } else if (c == '"') {
+            const char kC = value[i];
+            if (kC == '\\' && i + 1 < value.size()) {
+                const char kN = value[++i];
+                out += (kN == 'n') ? '\n' : (kN == 't') ? '\t' : kN;
+            } else if (kC == '"') {
                 break;
             } else {
-                out += c;
+                out += kC;
             }
         }
         return out;
     }
     if (value.size() >= 2 && value.front() == '\'') {
-        const auto end = value.find('\'', 1);
-        return value.substr(1, end == std::string::npos ? end : end - 1);
+        const auto kEnd = value.find('\'', 1);
+        return value.substr(1, kEnd == std::string::npos ? kEnd : kEnd - 1);
     }
     // Plain scalar: drop a trailing " # comment".
-    if (const auto hash = value.find(" #"); hash != std::string::npos) {
-        value = Trim(value.substr(0, hash));
+    if (const auto kHash = value.find(" #"); kHash != std::string::npos) {
+        value = Trim(value.substr(0, kHash));
     }
     return value;
 }
@@ -75,20 +74,20 @@ bool Translator::ParseFile(const std::filesystem::path &path, Table &out) {
         first_line = false;
         if (!line.empty() && line.back() == '\r') line.pop_back();
 
-        const auto indent = line.find_first_not_of(' ');
-        if (indent == std::string::npos || line[indent] == '#') continue;
+        const auto kIndent = line.find_first_not_of(' ');
+        if (kIndent == std::string::npos || line[kIndent] == '#') continue;
 
-        const auto colon = line.find(':', indent);
-        if (colon == std::string::npos) continue;
+        const auto kColon = line.find(':', kIndent);
+        if (kColon == std::string::npos) continue;
 
-        std::string key = Trim(line.substr(indent, colon - indent));
-        const std::string value = Trim(line.substr(colon + 1));
+        std::string key = Trim(line.substr(kIndent, kColon - kIndent));
+        const std::string kValue = Trim(line.substr(kColon + 1));
 
-        while (!parents.empty() && parents.back().first >= indent) {
+        while (!parents.empty() && parents.back().first >= kIndent) {
             parents.pop_back();
         }
-        if (value.empty()) {
-            parents.emplace_back(indent, std::move(key));
+        if (kValue.empty()) {
+            parents.emplace_back(kIndent, std::move(key));
             continue;
         }
         std::string full;
@@ -97,7 +96,7 @@ bool Translator::ParseFile(const std::filesystem::path &path, Table &out) {
             full += name + '.';
         }
         full += key;
-        out[full] = ParseValue(value);
+        out[full] = ParseValue(kValue);
     }
     return true;
 }
@@ -110,17 +109,17 @@ std::size_t Translator::LoadDirectory(const std::filesystem::path &folder) {
     for (const auto &entry :
          std::filesystem::directory_iterator(folder, error)) {
         if (!entry.is_regular_file()) continue;
-        const auto ext = entry.path().extension().string();
-        if (ext != ".yaml" && ext != ".yml") continue;
+        const auto kExt = entry.path().extension().string();
+        if (kExt != ".yaml" && kExt != ".yml") continue;
 
         Table table;
         if (!ParseFile(entry.path(), table)) continue;
 
-        const std::string code = entry.path().stem().string();
-        const auto name = table.find("meta.name");
+        const std::string kCode = entry.path().stem().string();
+        const auto kName = table.find("meta.name");
         languages_.push_back(
-            {code, name != table.end() ? name->second : code});
-        tables_[code] = std::move(table);
+            {kCode, kName != table.end() ? kName->second : kCode});
+        tables_[kCode] = std::move(table);
     }
     std::sort(languages_.begin(), languages_.end(),
               [](const auto &a, const auto &b) { return a.code_ < b.code_; });
@@ -143,10 +142,10 @@ bool Translator::SetLanguage(const std::string &code) {
 
 const std::string *Translator::Find(const std::string &lang,
                                     std::string_view key) const {
-    const auto table = tables_.find(lang);
-    if (table == tables_.end()) return nullptr;
-    const auto it = table->second.find(std::string(key));
-    return it == table->second.end() ? nullptr : &it->second;
+    const auto kTable = tables_.find(lang);
+    if (kTable == tables_.end()) return nullptr;
+    const auto kIt = kTable->second.find(std::string(key));
+    return kIt == kTable->second.end() ? nullptr : &kIt->second;
 }
 
 std::string Translator::Translate(std::string_view key) const {

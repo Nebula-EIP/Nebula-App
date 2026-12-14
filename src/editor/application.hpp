@@ -22,6 +22,7 @@
 
 #include "actions/action_manager.hpp"
 #include "graph/graph.hpp"
+#include "i18n/translator.hpp"
 #include "modules/capabilities/node_list_capability.hpp"
 #include "modules/capabilities/renderer_capability.hpp"
 #include "modules/loader.hpp"
@@ -37,7 +38,6 @@
 #include "ui/node_picker.hpp"
 #include "ui/notification_stack.hpp"
 #include "ui/top_bar.hpp"
-#include "i18n/translator.hpp"
 #include "utils/raylib_wrapper.hpp"
 
 namespace editor {
@@ -87,7 +87,7 @@ class Application {
     /**
      * @brief Registers the menus and actions used by the editor.
      */
-    //void BuildMenus();
+    // void BuildMenus();
 
     /**
      * @brief Centers the camera on the nodes currently displayed.
@@ -308,7 +308,7 @@ class Application {
      * @brief Registers the actions used by the editor.
      */
     void RegisterActions();
-    
+
     /**
      * @brief Build the top bar.
      */

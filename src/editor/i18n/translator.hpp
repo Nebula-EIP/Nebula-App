@@ -44,11 +44,11 @@ class Translator {
 
     template <typename... Args>
     std::string Translate(std::string_view key, const Args &...args) const {
-        const std::string text = Translate(key);
+        const std::string kText = Translate(key);
         try {
-            return std::vformat(text, std::make_format_args(args...));
+            return std::vformat(kText, std::make_format_args(args...));
         } catch (const std::format_error &) {
-            return text;
+            return kText;
         }
     }
 
@@ -56,7 +56,8 @@ class Translator {
     using Table = std::unordered_map<std::string, std::string>;
 
     static bool ParseFile(const std::filesystem::path &path, Table &out);
-    const std::string *Find(const std::string &lang, std::string_view key) const;
+    const std::string *Find(const std::string &lang,
+                            std::string_view key) const;
 
     std::unordered_map<std::string, Table> tables_;
     std::vector<LanguageInfo> languages_;

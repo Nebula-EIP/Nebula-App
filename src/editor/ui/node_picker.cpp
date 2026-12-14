@@ -316,10 +316,10 @@ float NodePicker::TextX(std::size_t depth) const {
 }
 
 float NodePicker::ComputeWidth() const {
-    float width = std::max(style_.min_dropdown_width_,
-                           measurer_(i18n::Tr(kPlaceholderKey),
-                           style_.font_size_) +
-                               2.0F * (style_.item_padding_ + kSearchMargin));
+    float width =
+        std::max(style_.min_dropdown_width_,
+                 measurer_(i18n::Tr(kPlaceholderKey), style_.font_size_) +
+                     2.0F * (style_.item_padding_ + kSearchMargin));
     // Every folder and node at its deepest position, all folders open.
     const auto kVisit = [&](const auto &self, std::size_t folder,
                             std::size_t depth) -> void {
@@ -638,8 +638,8 @@ void NodePicker::Draw() const {
     const float kTextY = kSearch.y_ + (kSearch.height_ - kFont) / 2.0F;
     const float kTextX = kSearch.x_ + style_.item_padding_ / 2.0F;
     if (query_.empty()) {
-        utils::DrawTextExWrapped(i18n::Tr(kPlaceholderKey).c_str(), kTextX, kTextY,
-                                 style_.font_size_, kSpacing,
+        utils::DrawTextExWrapped(i18n::Tr(kPlaceholderKey).c_str(), kTextX,
+                                 kTextY, style_.font_size_, kSpacing,
                                  colors.placeholder_);
     } else {
         utils::DrawTextExWrapped(query_.c_str(), kTextX, kTextY,

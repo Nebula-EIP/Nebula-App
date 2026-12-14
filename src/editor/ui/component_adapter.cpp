@@ -266,7 +266,8 @@ float ContentWidth(const Component &component) {
                           std::is_same_v<T, InfoBubble>) {
                 return TextWidth(Localize(value.text_));
             } else if constexpr (std::is_same_v<T, Button>) {
-                return TextWidth(Localize(value.label_)) + 2.0F * kControlPadding;
+                return TextWidth(Localize(value.label_)) +
+                       2.0F * kControlPadding;
             } else if constexpr (std::is_same_v<T, TextField>) {
                 return TextWidth(value.value_) + 2.0F * kControlPadding;
             } else if constexpr (std::is_same_v<T, NumberField> ||
@@ -550,16 +551,15 @@ void ComponentAdapter::StartEdit(core::NodeId node_id,
 }
 
 void ComponentAdapter::UpdateEditError(const Component &component) {
-    const auto *number = std::get_if<NumberField>(&component);
-
     if (!edit_) return;
     edit_->error_.clear();
     if (const auto *field = std::get_if<TextField>(&component)) {
         if (field->validate_) {
-            edit_->error_ = field->validate_(edit_->text_);
+            // The message may come from a module: "key" or "key|argument".
+            edit_->error_ = Localize(field->validate_(edit_->text_));
         }
-    } else if (number) {
-        edit_->error_ = Localize(field->validate_(edit_->text_));
+    } else if (const auto *number = std::get_if<NumberField>(&component)) {
+        edit_->error_ = ValidateNumber(edit_->text_, *number, nullptr);
     }
 }
 
@@ -1028,24 +1028,21 @@ void ComponentAdapter::DrawRow(const ComponentList &components,
                            open_list_->component_id_ == IdOf(component);
 
     if (const std::string *label = LabelOf(component)) {
-        utils::DrawTextExWrapped(Fit(Localize(*label),
-                                 kControl.x_ - kRow.x_).c_str(),
-                                 kRow.x_, kRow.y_ + 4.0F, kFontSize, kSpacing,
-                                 colors.label_);
+        utils::DrawTextExWrapped(
+            Fit(Localize(*label), kControl.x_ - kRow.x_).c_str(), kRow.x_,
+            kRow.y_ + 4.0F, kFontSize, kSpacing, colors.label_);
     }
 
     std::visit(
         [&](const auto &value) {
             using T = std::decay_t<decltype(value)>;
             if constexpr (std::is_same_v<T, Label>) {
-                utils::DrawTextExWrapped(Fit(Localize(value.text_),
-                                         kRow.width_).c_str(),
-                                         kRow.x_, kRow.y_ + 4.0F, kFontSize,
-                                         kSpacing, colors.value_);
+                utils::DrawTextExWrapped(
+                    Fit(Localize(value.text_), kRow.width_).c_str(), kRow.x_,
+                    kRow.y_ + 4.0F, kFontSize, kSpacing, colors.value_);
             } else if constexpr (std::is_same_v<T, InfoBubble>) {
-                utils::DrawTextExWrapped(Localize(value.text_).c_str(),
-                                         kRow.x_, kRow.y_ + 4.0F,
-                                         kFontSize, kSpacing,
+                utils::DrawTextExWrapped(Localize(value.text_).c_str(), kRow.x_,
+                                         kRow.y_ + 4.0F, kFontSize, kSpacing,
                                          colors.warning_text_);
             } else if constexpr (std::is_same_v<T, Separator>) {
                 utils::DrawRectangleWrapped(
@@ -1116,13 +1113,12 @@ void ComponentAdapter::DrawRow(const ComponentList &components,
                                  kSquare.width_ - 7.0F, kSquare.height_ - 7.0F},
                                 kMarkColor);
                     }
-                    utils::DrawTextExWrapped(i18n::Tr(value.value_ ?
-                                             "field.bool_true" :
-                                             "field.bool_false").c_str(),
-                                             kSquare.x_ + kSize + 6.0F,
-                                             kControl.y_ + 2.0F,
-                                             kFontSize, kSpacing,
-                                             kValueColor);
+                    utils::DrawTextExWrapped(
+                        i18n::Tr(value.value_ ? "field.bool_true"
+                                              : "field.bool_false")
+                            .c_str(),
+                        kSquare.x_ + kSize + 6.0F, kControl.y_ + 2.0F,
+                        kFontSize, kSpacing, kValueColor);
                 } else if constexpr (std::is_same_v<T, Select>) {
                     const std::string kSelected =
                         value.selected_index_ < value.options_.size()

@@ -200,7 +200,8 @@ class TopBar final {
     void Close() noexcept { open_menu_.reset(); }
 
     /**
-     * @brief Removes every menu, e.g. to rebuild the bar after a language change.
+     * @brief Removes every menu, e.g. to rebuild the bar after a language
+     * change.
      */
     void Clear();
 
