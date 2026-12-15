@@ -231,11 +231,24 @@ const std::string *LabelOf(const Component &component) {
         component);
 }
 
+/**
+ * @brief Translates a text coming from a module: "key" or "key|argument".
+ * A text that is not a known key is displayed as it is.
+ */
+std::string Localize(const std::string &text) {
+    const auto kBar = text.find('|');
+    if (kBar == std::string::npos) {
+        return i18n::Tr(text);
+    }
+    return i18n::Tr(std::string_view(text).substr(0, kBar),
+                    text.substr(kBar + 1));
+}
+
 float LabelColumn(const ComponentList &components) {
     float width = 0.0F;
     for (const Component &component : components) {
         if (const std::string *label = LabelOf(component)) {
-            width = std::max(width, TextWidth(*label) + kLabelGap);
+            width = std::max(width, TextWidth(Localize(*label)) + kLabelGap);
         }
     }
     return width;
@@ -251,9 +264,10 @@ float ContentWidth(const Component &component) {
             using T = std::decay_t<decltype(value)>;
             if constexpr (std::is_same_v<T, Label> ||
                           std::is_same_v<T, InfoBubble>) {
-                return TextWidth(value.text_);
+                return TextWidth(Localize(value.text_));
             } else if constexpr (std::is_same_v<T, Button>) {
-                return TextWidth(value.label_) + 2.0F * kControlPadding;
+                return TextWidth(Localize(value.label_)) +
+                       2.0F * kControlPadding;
             } else if constexpr (std::is_same_v<T, TextField>) {
                 return TextWidth(value.value_) + 2.0F * kControlPadding;
             } else if constexpr (std::is_same_v<T, NumberField> ||
@@ -441,20 +455,20 @@ std::string ComponentAdapter::ValidateNumber(const std::string &text,
         }
     }
     if (normalized.empty()) {
-        return "Entrez un nombre.";
+        return i18n::Tr("field.enter_number");
     }
     char *end = nullptr;
     const double kParsed = std::strtod(normalized.c_str(), &end);
     if (end == normalized.c_str() || *end != '\0' || !std::isfinite(kParsed)) {
-        return "« " + text + " » n'est pas un nombre.";
+        return i18n::Tr("field.not_a_number", text);
     }
     if (field.is_integer_ && kParsed != std::floor(kParsed)) {
-        return "La valeur doit être un nombre entier.";
+        return i18n::Tr("field.must_be_integer");
     }
     if (kParsed < field.min_ || kParsed > field.max_) {
-        return "La valeur doit être comprise entre " +
-               FormatNumber(field.min_, field.is_integer_) + " et " +
-               FormatNumber(field.max_, field.is_integer_) + ".";
+        return i18n::Tr("field.out_of_range",
+                        FormatNumber(field.min_, field.is_integer_),
+                        FormatNumber(field.max_, field.is_integer_));
     }
     if (value != nullptr) {
         *value = kParsed;
@@ -541,7 +555,8 @@ void ComponentAdapter::UpdateEditError(const Component &component) {
     edit_->error_.clear();
     if (const auto *field = std::get_if<TextField>(&component)) {
         if (field->validate_) {
-            edit_->error_ = field->validate_(edit_->text_);
+            // The message may come from a module: "key" or "key|argument".
+            edit_->error_ = Localize(field->validate_(edit_->text_));
         }
     } else if (const auto *number = std::get_if<NumberField>(&component)) {
         edit_->error_ = ValidateNumber(edit_->text_, *number, nullptr);
@@ -558,7 +573,7 @@ void ComponentAdapter::FinishEdit(const ComponentList &components, bool apply) {
     const auto kIndex = IndexOfId(components, kEdit.component_id_);
     if (!kIndex) return;
     if (!kEdit.error_.empty()) {
-        messages_.push_back("Modification annulée : " + kEdit.error_);
+        messages_.push_back(i18n::Tr("field.edit_cancelled", kEdit.error_));
         return;
     }
     const Component &component = components[*kIndex];
@@ -1013,20 +1028,20 @@ void ComponentAdapter::DrawRow(const ComponentList &components,
                            open_list_->component_id_ == IdOf(component);
 
     if (const std::string *label = LabelOf(component)) {
-        utils::DrawTextExWrapped(Fit(*label, kControl.x_ - kRow.x_).c_str(),
-                                 kRow.x_, kRow.y_ + 4.0F, kFontSize, kSpacing,
-                                 colors.label_);
+        utils::DrawTextExWrapped(
+            Fit(Localize(*label), kControl.x_ - kRow.x_).c_str(), kRow.x_,
+            kRow.y_ + 4.0F, kFontSize, kSpacing, colors.label_);
     }
 
     std::visit(
         [&](const auto &value) {
             using T = std::decay_t<decltype(value)>;
             if constexpr (std::is_same_v<T, Label>) {
-                utils::DrawTextExWrapped(Fit(value.text_, kRow.width_).c_str(),
-                                         kRow.x_, kRow.y_ + 4.0F, kFontSize,
-                                         kSpacing, colors.value_);
+                utils::DrawTextExWrapped(
+                    Fit(Localize(value.text_), kRow.width_).c_str(), kRow.x_,
+                    kRow.y_ + 4.0F, kFontSize, kSpacing, colors.value_);
             } else if constexpr (std::is_same_v<T, InfoBubble>) {
-                utils::DrawTextExWrapped(value.text_.c_str(), kRow.x_,
+                utils::DrawTextExWrapped(Localize(value.text_).c_str(), kRow.x_,
                                          kRow.y_ + 4.0F, kFontSize, kSpacing,
                                          colors.warning_text_);
             } else if constexpr (std::is_same_v<T, Separator>) {
@@ -1049,7 +1064,7 @@ void ComponentAdapter::DrawRow(const ComponentList &components,
                     enabled ? colors.value_ : colors.disabled_text_;
 
                 if constexpr (std::is_same_v<T, Button>) {
-                    DrawValue(kControl, value.label_, kValueColor);
+                    DrawValue(kControl, Localize(value.label_), kValueColor);
                 } else if constexpr (std::is_same_v<T, TextField>) {
                     if (kEditing) {
                         DrawEditedText(kControl, pixel_size);
@@ -1098,15 +1113,17 @@ void ComponentAdapter::DrawRow(const ComponentList &components,
                                  kSquare.width_ - 7.0F, kSquare.height_ - 7.0F},
                                 kMarkColor);
                     }
-                    utils::DrawTextExWrapped(value.value_ ? "vrai" : "faux",
-                                             kSquare.x_ + kSize + 6.0F,
-                                             kControl.y_ + 2.0F, kFontSize,
-                                             kSpacing, kValueColor);
+                    utils::DrawTextExWrapped(
+                        i18n::Tr(value.value_ ? "field.bool_true"
+                                              : "field.bool_false")
+                            .c_str(),
+                        kSquare.x_ + kSize + 6.0F, kControl.y_ + 2.0F,
+                        kFontSize, kSpacing, kValueColor);
                 } else if constexpr (std::is_same_v<T, Select>) {
                     const std::string kSelected =
                         value.selected_index_ < value.options_.size()
                             ? value.options_[value.selected_index_]
-                            : std::string{"<invalide>"};
+                            : i18n::Tr("field.invalid");
                     DrawValue({kControl.x_, kControl.y_,
                                kControl.width_ - 14.0F, kControl.height_},
                               kSelected, kValueColor);

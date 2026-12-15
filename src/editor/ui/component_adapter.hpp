@@ -16,12 +16,14 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "core/graph/datatypes.hpp"
 #include "core/modules/capabilities/renderer_capability.hpp"
+#include "i18n/translator.hpp"
 #include "utils/raylib_wrapper.hpp"
 
 namespace editor::ui {
