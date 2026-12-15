@@ -1,8 +1,62 @@
 ---
-sidebar_position: 4
+title: Architecture
+description: Global view of the project's architecture
+sidebar_position: 2
 ---
 
-# Target Architecture
+# Nebula App's Architecture
+
+## Overview
+
+The application has two main parts: the graph engine (core) and the editor.
+Modules provide capabilities that the editor uses to work with the graph and
+present it to the user.
+
+- **Core** owns the graph data and provides the operations needed to manipulate
+  it.
+- **Modules** package capabilities such as node and type definitions,
+  compiler integration, and node presentation. Every module provides type-list
+  and node-list capabilities; validation, import/export, and rendering are
+  optional capabilities.
+- **Editor** is the application interface between the user and the core. It
+  manages module loading and unloading, consumes the modules' capabilities,
+  and provides editor services such as compilation and graph checking.
+
+See the [module system guide](../references/module-system.mdx) for capability responsibilities,
+load order, and dynamic-library lifecycle details.
+
+```mermaid
+flowchart TB
+    User[User] --> Editor
+
+    subgraph Editor["Editor"]
+        UI["User interface"]
+        Services["Editor services<br/>Compilation · graph checking"]
+        ModuleLifecycle["Module loading and unloading"]
+    end
+
+    subgraph Core["Graph engine / core"]
+        Graph["Graph data and graph operations"]
+    end
+
+    subgraph Modules["Modules"]
+        subgraph Required["Required capabilities"]
+            Types["Type-list capability<br/>Provides module types"]
+            Nodes["Node-list capability<br/>Lists nodes and functionality"]
+        end
+
+        subgraph Optional["Optional capabilities"]
+            Validation["Validation capability<br/>Checks graph for errors"]
+            Exporter["Exporter capability<br/>Exports graph to code"]
+            Importer["Importer capability<br/>Imports code into graph"]
+            Renderer["Renderer capability<br/>Describes node display and interaction"]
+        end
+    end
+
+    Editor -->|graph edits and requests| Core
+    Core -->|graph state and operations| Editor
+    Modules ==>|provides capabilities| Editor
+```
 
 ## Status and Scope
 
@@ -16,7 +70,7 @@ The target deliberately has **no shared Nebula IR**. Nebula's graph remains the
 editable application model. Clang's AST is used as a temporary import model and
 is translated directly into Nebula graph nodes. It is not exposed as the
 editor's persistent model. Code generation remains graph-to-source and should
-follow the existing [code generation algorithm](./codegen-algorithm.md), rather
+follow the existing [code generation algorithm](../references/codegen-algorithm.mdx), rather
 than introducing a second generation design here.
 
 The active repository describes C++ generation. Clang must therefore be
@@ -88,7 +142,7 @@ nsjail, or internationalization are currently wired into the application.
 | `node_catalog` | Current | Provides the editor and conversion adapters a facade for discovering registered node definitions without exposing module loading details. | `core::ModuleLoader`, node/type capabilities | `core::NodeCatalog::Update`, `GetNodes`, `GetNode` |
 | `editor` | Current | Coordinates graph lifetime and edits, actions, module loading, project I/O, configuration, and user-facing diagnostics. It invokes generation, import, build, and run services through explicit boundaries. | `core`, `node_catalog`, `render`, project/configuration services, modules | `editor::Application`, action commands, project document APIs, importer/exporter capability calls |
 | `render` | Current | Displays the graph and handles canvas interaction. It consumes graph-facing data and renderer capabilities; it must not depend on Clang, code generation, or sandbox internals. | Editor UI/canvas contracts, graph view data, `utils`/raylib wrapper | `render::Renderer`, `FrameCallbacks`, `editor::ui::NodeCanvas` |
-| `codegen` | Existing algorithm documented; integration is target work | Validates and traverses a graph, then emits readable C++ source. Node/module-specific syntax stays behind exporter/module boundaries where practical. | Graph, node/type metadata, validation, output/file service | Existing exporter capability and graph export path; generation details in [`codegen-algorithm.md`](./codegen-algorithm.md) |
+| `codegen` | Existing algorithm documented; integration is target work | Validates and traverses a graph, then emits readable C++ source. Node/module-specific syntax stays behind exporter/module boundaries where practical. | Graph, node/type metadata, validation, output/file service | Existing exporter capability and graph export path; generation details in [`codegen-algorithm.md`](../references//codegen-algorithm.mdx) |
 | Clang import | Proposed | Parses source using the selected language mode, exposes diagnostics and source ranges, and visits supported AST constructs to create graph nodes and connections directly. No Nebula IR is introduced. | Clang LibTooling or an equivalent supported Clang frontend; C++ module node/type definitions | Import service/capability; AST visitor; source-manager and diagnostic boundary; AST-to-graph adapter |
 | Compiler/build service | Proposed | Compiles generated source with an explicit compiler, language standard, arguments, working directory, and output location. Compilation is a separate step from code generation. | Compiler executable (Clang is the initial candidate), configuration, filesystem/process service | Build request/result with exit status, diagnostics, output paths, and cancellation/status reporting |
 | `nsjail` sandbox | Proposed; platform support unresolved | Runs compilation and/or generated executables with resource and filesystem restrictions. It is a process boundary, not part of graph semantics or rendering. | nsjail on supported Linux hosts; host OS facilities; sandbox policy | Runner request/result; resource limits, allowed paths, network policy, timeout, exit status, captured output |
@@ -143,7 +197,7 @@ sequenceDiagram
 
 The generator should follow the established validation, dependency ordering,
 control-flow emission, and file-export description in
-[`codegen-algorithm.md`](./codegen-algorithm.md). The target build flow adds
+[`codegen-algorithm.md`](../references//codegen-algorithm.mdx). The target build flow adds
 compiler and runner boundaries; it does not replace that algorithm.
 
 ### Code to Graph (Direct Clang AST Mapping)
@@ -213,7 +267,7 @@ end-to-end flow, P1 is high value, and P2 can follow after the foundations.
 
 | Lead | Problem | Candidate approach | Estimated complexity | Priority |
 | --- | --- | --- | --- | --- |
-| Graph-to-code generation | Emit valid, deterministic, readable C++ while preserving graph dependencies and control-flow scope. | Keep the current graph validation, topological ordering, and targeted statement/expression emission approach. This document intentionally does not restate its node-by-node algorithm; see [`codegen-algorithm.md`](./codegen-algorithm.md). | Validation/order `O(V + E)` for graph traversal; emission `O(V + E + S)`, where `S` is output size, excluding node-specific work. | P0 |
+| Graph-to-code generation | Emit valid, deterministic, readable C++ while preserving graph dependencies and control-flow scope. | Keep the current graph validation, topological ordering, and targeted statement/expression emission approach. This document intentionally does not restate its node-by-node algorithm; see [`codegen-algorithm.md`](../references//codegen-algorithm.mdx). | Validation/order `O(V + E)` for graph traversal; emission `O(V + E + S)`, where `S` is output size, excluding node-specific work. | P0 |
 | Code-to-graph import via Clang | Convert supported C++ syntax into Nebula nodes without losing scopes, types, control flow, or silently dropping unsupported syntax. | Parse using the same compile profile as the project; traverse declarations/statements/expressions; map supported AST kinds directly to module nodes; attach source ranges/diagnostics; reject or explicitly preserve unsupported constructs. | `O(A + M)` time and `O(A + G)` peak memory for AST size `A`, mapping work `M`, and resulting graph size `G`; Clang parsing constants depend on headers and compile options. | P0 |
 | Type inference and pin propagation | Keep pin types consistent as connections and node properties change, while finding incompatible or unresolved types. | Express node behavior as type constraints; use a worklist to propagate changes only to affected neighboring pins; use canonical type identities rather than assuming module-local numeric IDs are globally comparable. | Equality constraints can approach `O((P + C) α(P))` with disjoint-set union; general constraints are worklist-dependent and may require repeated propagation. | P0 |
 | Automatic node layout | Place imported or newly generated graph nodes so dependencies and control-flow structure are readable. | Build a directed dependency graph, assign layers (Sugiyama-style), insert dummy vertices for long edges, then use crossing-reduction sweeps and coordinate assignment. Keep manual positions authoritative after user edits. | Layering is typically `O(V + E)`; crossing reduction is heuristic and can dominate, roughly `O(s × E)` per sweep for `s` sweeps after dummy-node expansion; worst-case crossing minimization is intractable. | P2 |

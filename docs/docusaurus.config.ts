@@ -22,6 +22,16 @@ const config: Config = {
 
   onBrokenLinks: 'throw',
 
+  markdown: {
+    mermaid: true,
+  },
+
+  themes: ['@docusaurus/theme-mermaid'],
+
+  plugins: ['./plugins/decision-records'],
+
+  clientModules: ['./src/client-modules/d3-transition.ts'],
+
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],
@@ -32,6 +42,7 @@ const config: Config = {
       'classic',
       {
         docs: {
+          routeBasePath: '/docs/',
           sidebarPath: './sidebars.ts',
         },
         blog: false,
@@ -56,21 +67,39 @@ const config: Config = {
       items: [
         {
           type: 'docSidebar',
-          sidebarId: 'aboutSidebar',
+          sidebarId: 'tutorialSidebar',
           position: 'left',
-          label: 'About Nebula',
+          label: 'Tutorials',
         },
         {
           type: 'docSidebar',
-          sidebarId: 'userSidebar',
+          sidebarId: 'howToSidebar',
           position: 'left',
-          label: 'Users',
+          label: 'How-to guides',
         },
         {
           type: 'docSidebar',
-          sidebarId: 'devSidebar',
+          sidebarId: 'referenceSidebar',
           position: 'left',
-          label: 'Developers',
+          label: 'References',
+        },
+        {
+          type: 'docSidebar',
+          sidebarId: 'explanationSidebar',
+          position: 'left',
+          label: 'Explanations',
+        },
+        {
+          type: 'docSidebar',
+          sidebarId: 'decisionSidebar',
+          position: 'left',
+          label: 'Decisions',
+        },
+        {
+          type: 'docSidebar',
+          sidebarId: 'developmentSidebar',
+          position: 'left',
+          label: 'Development',
         },
         {
           href: apiReferencePath,
@@ -81,45 +110,7 @@ const config: Config = {
     },
     footer: {
       style: 'dark',
-      links: [
-        {
-          title: 'About Nebula',
-          items: [
-            {
-              label: 'Introduction',
-              to: '/docs/about/intro',
-            },
-          ],
-        },
-        {
-          title: 'Users',
-          items: [
-            {
-              label: 'User Guide',
-              to: '/docs/user/intro',
-            },
-          ],
-        },
-        {
-          title: 'Developers',
-          items: [
-            {
-              label: 'Developer Guide',
-              to: '/docs/dev/intro',
-            },
-          ],
-        },
-        {
-          title: 'API Reference',
-          items: [
-            {
-              label: 'Doxygen API',
-              href: apiReferencePath,
-            },
-          ],
-        },
-      ],
-      copyright: `Copyright © ${new Date().getFullYear()} Nebula.`,
+      copyright: `Copyright ©2025 Nebula Organisation. Licensed under the MIT License`,
     },
     prism: {
       theme: prismThemes.github,
