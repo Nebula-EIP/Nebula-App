@@ -51,8 +51,6 @@ class LinkDropTest : public ::testing::Test {
         catalog_.Update(loader_);
     }
 
-    void TearDown() override { loader_.UnloadAll(); }
-
     core::NodeDescriptor Descriptor(const std::string &name) const {
         for (const auto &node : catalog_.GetNodes()) {
             if (node.name_ == name) {
@@ -66,13 +64,20 @@ class LinkDropTest : public ::testing::Test {
     /// Creates a node the way the editor does: pins in configuration order.
     core::NodeId Create(const std::string &name) {
         const core::NodeType kType = Descriptor(name).id_;
-        const auto kConfig = module_->Nodes()->GetNodeConfiguration(kType);
-        core::Node &node = graph_.CreateNode(kType);
-        for (const auto &pin : kConfig.input_pins_) {
+        return Create(kType, module_->Nodes()->GetNodeConfiguration(kType));
+    }
+
+    core::NodeId Create(core::NodeType type,
+                        const core::capa::NodeConfiguration &config) {
+        core::Node &node = graph_.CreateNode(type);
+        for (const auto &pin : config.input_pins_) {
             graph_.AddInputPin(node.Id(), pin.name_, pin.type_);
         }
-        for (const auto &pin : kConfig.output_pins_) {
+        for (const auto &pin : config.output_pins_) {
             graph_.AddOutputPin(node.Id(), pin.name_, pin.type_);
+        }
+        for (const auto &[id, property] : config.default_properties_) {
+            node.SetProperty(id, property);
         }
         return node.Id();
     }
@@ -107,7 +112,8 @@ class LinkDropTest : public ::testing::Test {
             },
             [this](core::DataType type) {
                 return std::string(module_->Types()->TypeName(type));
-            });
+            },
+            module_->Nodes());
     }
 
     static std::vector<std::string> Labels(
@@ -183,14 +189,8 @@ TEST_F(LinkDropTest, FromAnInputListsTheOutputsOfTheSameType) {
     }
 }
 
-TEST_F(LinkDropTest, OtherTypesAreNotListed) {
+TEST_F(LinkDropTest, ControlFlowDoesNotOfferValuePins) {
     const core::NodeId kCondition = Create("Condition");
-    const auto kEntries = Entries(Pin(kCondition, "cond", true));
-
-    // Only bool outputs: there are none in the default C module catalog.
-    EXPECT_TRUE(kEntries.empty()) << ::testing::PrintToString(Labels(kEntries));
-
-    // A void output only reaches void inputs.
     const auto kFlow = Entries(Pin(kCondition, "true", false));
     ASSERT_FALSE(kFlow.empty());
     for (const auto &entry : kFlow) {
@@ -198,6 +198,61 @@ TEST_F(LinkDropTest, OtherTypesAreNotListed) {
         EXPECT_EQ(entry.pin_->type_, kFlow.front().pin_->type_);
         EXPECT_NE(entry.pin_->name_, "value") << "Print value is a string";
     }
+}
+
+TEST_F(LinkDropTest, PicksAndLinksConfiguredNodesInBothDirections) {
+    const core::NodeId kCondition = Create("Condition");
+    const HitResult kInput = Pin(kCondition, "cond", true);
+    const auto kProviders = Entries(kInput);
+    const NodePickerEntry *literal = Find(kProviders, "Literal", "out");
+    ASSERT_NE(literal, nullptr);
+    ASSERT_TRUE(literal->configuration_);
+    ASSERT_TRUE(literal->pin_);
+    const core::DataType kBool = module_->Types()->TypeId("bool");
+    for (const auto &entry : kProviders) {
+        ASSERT_TRUE(entry.pin_);
+        EXPECT_EQ(entry.pin_->type_, kBool);
+        EXPECT_FALSE(entry.pin_->is_input_);
+    }
+
+    const core::NodeId kLiteral =
+        Create(literal->type_, *literal->configuration_);
+    const auto kFirstLink =
+        editor::ui::LinkNewNode(graph_, kInput, kLiteral, *literal->pin_);
+    ASSERT_TRUE(kFirstLink.Succeeded()) << kFirstLink.error_;
+
+    const HitResult kOutput = Pin(kLiteral, "out", false);
+    const auto kConsumers = Entries(kOutput);
+    const NodePickerEntry *op = Find(kConsumers, "Operator", "right");
+    ASSERT_NE(op, nullptr);
+    ASSERT_TRUE(op->configuration_);
+    ASSERT_TRUE(op->pin_);
+    for (const auto &entry : kConsumers) {
+        ASSERT_TRUE(entry.pin_);
+        EXPECT_EQ(entry.pin_->type_, kBool);
+        EXPECT_TRUE(entry.pin_->is_input_);
+    }
+
+    const core::NodeId kOperator = Create(op->type_, *op->configuration_);
+    const auto kSecondLink =
+        editor::ui::LinkNewNode(graph_, kOutput, kOperator, *op->pin_);
+    ASSERT_TRUE(kSecondLink.Succeeded()) << kSecondLink.error_;
+    EXPECT_EQ(graph_.GetAllConnections().size(), 2U);
+    const auto kResolved = module_->Nodes()->ResolveNodeConfiguration(
+        op->type_, graph_.GetNode(kOperator)->Properties());
+    EXPECT_EQ(kResolved.input_pins_[op->pin_->index_].type_, kBool);
+}
+
+TEST_F(LinkDropTest, UnknownTypeHasNoCandidates) {
+    const auto kNode = Create("Literal");
+    const auto kDragged =
+        editor::ui::FindDraggedPin(graph_, catalog_, Pin(kNode, "out", false));
+    ASSERT_TRUE(kDragged);
+    DraggedPin unknown = *kDragged;
+    unknown.type_ = 60000;
+    EXPECT_TRUE(
+        editor::ui::LinkDropEntries(catalog_, unknown, {}, {}, module_->Nodes())
+            .empty());
 }
 
 TEST_F(LinkDropTest, ANodeWithSeveralPinsIsListedOncePerPin) {

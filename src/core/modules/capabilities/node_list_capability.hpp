@@ -12,6 +12,7 @@
 #pragma once
 
 #include <list>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -112,6 +113,21 @@ class INodeListCapability : public ICapability {
         (void)properties;
         return GetNodeConfiguration(type);
     }
+};
+
+/**
+ * @brief Optional interface for modules whose nodes can adapt to a pin type.
+ *
+ * A node list can also implement this interface without changing the ABI of
+ * INodeListCapability for modules that only provide default configurations.
+ */
+class IPinTypeNodeConfiguration {
+   public:
+    virtual ~IPinTypeNodeConfiguration() = default;
+
+    /// Returns a complete creation configuration, or empty to use the default.
+    virtual std::optional<NodeConfiguration> ConfigureNodeForPinType(
+        NodeType type, DataType pin_type) const = 0;
 };
 
 /**

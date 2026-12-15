@@ -11,12 +11,15 @@
 
 #include "c_node_list_capability.hpp"
 
+#include <algorithm>
 #include <any>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "exception/graph_exception/node_exception.hpp"
+#include "renderer/renderer.hpp"
 
 namespace c_module {
 
@@ -160,6 +163,47 @@ core::capa::NodeConfiguration CNodeListCapability::ResolveNodeConfiguration(
         return config;
     }
 
+    return config;
+}
+
+std::optional<core::capa::NodeConfiguration>
+CNodeListCapability::ConfigureNodeForPinType(core::NodeType type,
+                                             core::DataType pin_type) const {
+    if (types_capa_ == nullptr) {
+        return std::nullopt;
+    }
+    const std::string_view kTypeName = types_capa_->TypeName(pin_type);
+    // Retain the existing int picker entries and leave control-flow pins alone.
+    if (kTypeName == "int" ||
+        std::find(renderer::kValueTypes.begin(), renderer::kValueTypes.end(),
+                  kTypeName) == renderer::kValueTypes.end()) {
+        return std::nullopt;
+    }
+
+    core::PropertyMap properties =
+        GetNodeConfiguration(type).default_properties_;
+    const auto kType = properties.find(properties::kType);
+    if (kType == properties.end()) {
+        return std::nullopt;
+    }
+    const std::string kDefaultType =
+        std::any_cast<std::string>(kType->second.value_);
+    if (kDefaultType == kTypeName) {
+        return std::nullopt;
+    }
+    kType->second.value_ = std::string(kTypeName);
+    if (const auto kValue = properties.find(properties::kValue);
+        kValue != properties.end()) {
+        kValue->second = renderer::ConvertLiteralValue(kValue->second,
+                                                       kDefaultType, kTypeName);
+    }
+    if (const auto kOperator = properties.find(properties::kOperator);
+        kOperator != properties.end() && kTypeName == "bool") {
+        kOperator->second.value_ = std::string("&&");
+    }
+
+    auto config = ResolveNodeConfiguration(type, properties);
+    config.default_properties_ = std::move(properties);
     return config;
 }
 

@@ -400,7 +400,8 @@ void Application::OpenNodePicker(utils::WrappedVector2 screen_position,
 }
 
 std::optional<core::NodeId> Application::CreateNode(
-    core::NodeType type, utils::WrappedVector2 position) {
+    core::NodeType type, utils::WrappedVector2 position,
+    const core::capa::NodeConfiguration *configuration) {
     const std::optional<core::NodeDescriptor> kDescriptor =
         node_catalog_.GetNode(type);
     core::IModule *module =
@@ -414,7 +415,9 @@ std::optional<core::NodeId> Application::CreateNode(
     try {
         // A fresh configuration per node: each node gets its own copy of
         // the module's default values.
-        config = module->Nodes()->GetNodeConfiguration(type);
+        config = configuration != nullptr
+                     ? *configuration
+                     : module->Nodes()->GetNodeConfiguration(type);
     } catch (const std::exception &error) {
         ShowError("Cannot create " + kDescriptor->name_ + ": " + error.what());
         return std::nullopt;
@@ -746,12 +749,14 @@ void Application::HandleLinkDrop() {
     if (const auto kDragged =
             ui::FindDraggedPin(graph_, node_catalog_, kDrop->pin_)) {
         const core::ModuleId kModule = kDragged->module_id_;
+        core::IModule *module = loader_.Module(kModule);
         entries = ui::LinkDropEntries(
             node_catalog_, *kDragged,
             [this](core::ModuleId id) { return ModuleName(id); },
             [this, kModule](core::DataType type) {
                 return TypeName(kModule, type);
-            });
+            },
+            module != nullptr ? module->Nodes() : nullptr);
     }
 
     top_bar_.Close();
@@ -774,7 +779,8 @@ void Application::CreateLinkedNode(const ui::NodePickerEntry &entry,
     const std::vector<core::NodeId> kPreviousSelection =
         renderer_.node_canvas_.SelectedNodes();
     const std::optional<core::NodeId> kNode =
-        CreateNode(entry.type_, drop.world_);
+        CreateNode(entry.type_, drop.world_,
+                   entry.configuration_ ? &*entry.configuration_ : nullptr);
     if (!kNode) {
         return;
     }
