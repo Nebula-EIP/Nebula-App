@@ -62,6 +62,7 @@ var hierarchy =
     [ "core::capa::ImportError", "structcore_1_1capa_1_1ImportError.html", null ],
     [ "core::capa::ImportRequest", "structcore_1_1capa_1_1ImportRequest.html", null ],
     [ "core::capa::InvolvedPin", "structcore_1_1capa_1_1InvolvedPin.html", null ],
+    [ "core::capa::IPinTypeNodeConfiguration", "classcore_1_1capa_1_1IPinTypeNodeConfiguration.html", null ],
     [ "palette::Palette::Link", "structpalette_1_1Palette_1_1Link.html", null ],
     [ "editor::ui::LinkDrop", "structeditor_1_1ui_1_1LinkDrop.html", null ],
     [ "utils::Logger", "classutils_1_1Logger.html", null ],

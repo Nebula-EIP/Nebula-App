@@ -1,28 +1,30 @@
 <map id="src/core/modules/capabilities/node_list_capability.hpp" name="src/core/modules/capabilities/node_list_capability.hpp">
-<area shape="rect" id="Node000001" title="Defines the capability for a module to provide custom nodes." alt="" coords="109,5,320,50"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="34,98,75,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="171,53,91,95,88,91,173,48"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="5,174,64,201"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="192,52,63,165,59,161,188,49"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="454,98,551,126"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="291,48,445,93,440,94,291,53"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="88,174,211,201"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="208,49,163,161,158,158,203,51"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="235,174,298,201"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="221,48,242,125,256,161,251,159,237,127,217,53"/>
-<area shape="rect" id="Node000007" href="$datatypes_8hpp.html" title="Declares all types commonly used in the core library." alt="" coords="252,98,431,126"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="248,48,311,89,306,90,247,53"/>
-<area shape="rect" id="Node000012" href="$icapability_8hpp.html" title="Base interface for all module capabilities." alt="" coords="575,98,702,126"/>
-<area shape="poly" id="edge14_Node000001_Node000012" title=" " alt="" coords="321,47,562,94,558,97,320,52"/>
-<area shape="poly" id="edge10_Node000007_Node000003" title=" " alt="" coords="279,129,79,176,78,170,278,124"/>
-<area shape="poly" id="edge11_Node000007_Node000005" title=" " alt="" coords="309,126,198,170,197,165,304,127"/>
-<area shape="poly" id="edge13_Node000007_Node000006" title=" " alt="" coords="330,125,292,165,289,160,325,127"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="596,174,641,201"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="401,124,584,173,578,173,401,129"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="321,174,390,201"/>
-<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="345,124,353,160,348,157,342,128"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="415,174,480,201"/>
-<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="361,124,419,165,414,164,359,129"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="505,174,572,201"/>
-<area shape="poly" id="edge12_Node000007_Node000011" title=" " alt="" coords="377,124,493,168,487,168,376,129"/>
+<area shape="rect" id="Node000001" title="Defines the capability for a module to provide custom nodes." alt="" coords="152,5,364,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,47,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="193,53,63,99,60,94,194,48"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="70,98,144,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="216,52,146,93,143,88,220,49"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="74,174,132,201"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="240,51,129,164,125,160,235,49"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="523,98,620,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="341,48,511,93,506,95,341,53"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="156,174,280,201"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="255,49,227,160,223,157,250,51"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="304,174,366,201"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="270,48,325,160,320,159,267,52"/>
+<area shape="rect" id="Node000008" href="$datatypes_8hpp.html" title="Declares all types commonly used in the core library." alt="" coords="320,98,500,126"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="299,48,375,90,370,91,298,53"/>
+<area shape="rect" id="Node000013" href="$icapability_8hpp.html" title="Base interface for all module capabilities." alt="" coords="644,98,771,126"/>
+<area shape="poly" id="edge15_Node000001_Node000013" title=" " alt="" coords="364,46,630,95,626,97,364,51"/>
+<area shape="poly" id="edge11_Node000008_Node000004" title=" " alt="" coords="348,129,148,176,147,170,346,124"/>
+<area shape="poly" id="edge12_Node000008_Node000006" title=" " alt="" coords="378,126,267,170,266,165,373,127"/>
+<area shape="poly" id="edge14_Node000008_Node000007" title=" " alt="" coords="399,125,361,165,358,160,394,127"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="665,174,710,201"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="470,124,652,173,647,173,469,129"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="390,174,459,201"/>
+<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="414,124,421,160,417,157,411,128"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="484,174,549,201"/>
+<area shape="poly" id="edge10_Node000008_Node000011" title=" " alt="" coords="430,124,488,165,483,164,428,129"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="574,174,641,201"/>
+<area shape="poly" id="edge13_Node000008_Node000012" title=" " alt="" coords="446,124,561,168,556,168,445,129"/>
 </map>

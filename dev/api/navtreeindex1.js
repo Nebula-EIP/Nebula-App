@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"classeditor_1_1ui_1_1NodePicker.html#afd5ff98e22dbaf56dfdb0574dec176c1":[0,0,1,2,16,5],
+"classeditor_1_1ui_1_1NodeView.html":[0,0,1,2,19],
 "classeditor_1_1ui_1_1NodeView.html#a011f6755dc8e2ace1cc84e59c9ef86b1":[0,0,1,2,19,16],
 "classeditor_1_1ui_1_1NodeView.html#a07f9a61e910842cd453478f50f59dfdf":[0,0,1,2,19,15],
 "classeditor_1_1ui_1_1NodeView.html#a265d15565a112730d7b97994375c2813":[0,0,1,2,19,0],
@@ -237,17 +239,15 @@ var NAVTREEINDEX1 =
 "structcore_1_1Pin.html":[0,0,0,27],
 "structcore_1_1Property.html":[0,0,0,28],
 "structcore_1_1Property.html#a38ec76032201ea1a37bd6c116be4780e":[0,0,0,28,0],
-"structcore_1_1capa_1_1Button.html":[0,0,0,0,16],
-"structcore_1_1capa_1_1Button.html#a436a7564c568fce8106a725591f0cf0e":[0,0,0,0,16,1],
-"structcore_1_1capa_1_1Button.html#a69f946ea735420592740746748ae5e11":[0,0,0,0,16,0],
-"structcore_1_1capa_1_1Button.html#abb6b596f24d0af304971ba9dffbe6516":[0,0,0,0,16,2],
-"structcore_1_1capa_1_1Checkbox.html":[0,0,0,0,20],
-"structcore_1_1capa_1_1Checkbox.html#a9980a20d702aec7bdd7a49e33e0d96f7":[0,0,0,0,20,1],
-"structcore_1_1capa_1_1Checkbox.html#a9f4b4d53f6b9837cd31aa81d71f3c87a":[0,0,0,0,20,2],
-"structcore_1_1capa_1_1Checkbox.html#acb71494675e34fe6a1bc73369246094f":[0,0,0,0,20,3],
-"structcore_1_1capa_1_1Checkbox.html#add652ee7f68d31c9eac921e42d4f5bd7":[0,0,0,0,20,0],
-"structcore_1_1capa_1_1ComponentBase.html":[0,0,0,0,14],
-"structcore_1_1capa_1_1ComponentBase.html#a15b89f66945b1518c565d7e6490bd768":[0,0,0,0,14,0],
-"structcore_1_1capa_1_1ComponentBase.html#a501564a2e7727b4926f2c31709764a90":[0,0,0,0,14,1],
-"structcore_1_1capa_1_1ExportContext.html":[0,0,0,0,3]
+"structcore_1_1capa_1_1Button.html":[0,0,0,0,17],
+"structcore_1_1capa_1_1Button.html#a436a7564c568fce8106a725591f0cf0e":[0,0,0,0,17,1],
+"structcore_1_1capa_1_1Button.html#a69f946ea735420592740746748ae5e11":[0,0,0,0,17,0],
+"structcore_1_1capa_1_1Button.html#abb6b596f24d0af304971ba9dffbe6516":[0,0,0,0,17,2],
+"structcore_1_1capa_1_1Checkbox.html":[0,0,0,0,21],
+"structcore_1_1capa_1_1Checkbox.html#a9980a20d702aec7bdd7a49e33e0d96f7":[0,0,0,0,21,1],
+"structcore_1_1capa_1_1Checkbox.html#a9f4b4d53f6b9837cd31aa81d71f3c87a":[0,0,0,0,21,2],
+"structcore_1_1capa_1_1Checkbox.html#acb71494675e34fe6a1bc73369246094f":[0,0,0,0,21,3],
+"structcore_1_1capa_1_1Checkbox.html#add652ee7f68d31c9eac921e42d4f5bd7":[0,0,0,0,21,0],
+"structcore_1_1capa_1_1ComponentBase.html":[0,0,0,0,15],
+"structcore_1_1capa_1_1ComponentBase.html#a15b89f66945b1518c565d7e6490bd768":[0,0,0,0,15,0]
 };
