@@ -9,6 +9,7 @@
 #include "link_drop.hpp"
 
 #include <cstddef>
+#include <exception>
 #include <string>
 #include <utility>
 
@@ -55,7 +56,10 @@ std::optional<DraggedPin> FindDraggedPin(const core::Graph &graph,
 std::vector<NodePickerEntry> LinkDropEntries(
     const core::NodeCatalog &catalog, const DraggedPin &dragged,
     const std::function<std::string(core::ModuleId)> &module_name,
-    const TypeNameResolver &type_name) {
+    const TypeNameResolver &type_name,
+    const core::capa::INodeListCapability *nodes) {
+    const auto *configurations =
+        dynamic_cast<const core::capa::IPinTypeNodeConfiguration *>(nodes);
     const PinEnd kStart{.node_ = dragged.pin_.node_id_,
                         .part_ = dragged.pin_.part_,
                         .type_ = dragged.type_};
@@ -65,33 +69,57 @@ std::vector<NodePickerEntry> LinkDropEntries(
         if (node.module_id_ != dragged.module_id_) {
             continue;
         }
-        std::size_t input_index = 0;
-        std::size_t output_index = 0;
-        for (const core::NodePinDescriptor &pin : node.pins_) {
-            // Counted before the check: the index is the position of the pin
-            // among all the pins of its direction.
-            const std::size_t kIndex =
-                pin.is_input_ ? input_index++ : output_index++;
-            // The node does not exist yet: it is never the dragged node.
-            const PinEnd kEnd{.node_ = std::nullopt,
-                              .part_ = PartOf(pin.is_input_),
-                              .type_ = pin.type_};
-            if (CheckConnectionRule(kStart, kEnd) != ConnectionRule::kAllowed) {
-                continue;
+        std::optional<core::capa::NodeConfiguration> config;
+        if (configurations != nullptr) {
+            try {
+                config = configurations->ConfigureNodeForPinType(node.id_,
+                                                                 dragged.type_);
+            } catch (const std::exception &) {
+                // The catalog still provides the default pins.
             }
-            NodePickerEntry entry;
-            entry.type_ = node.id_;
-            entry.name_ = node.name_ + kPinSeparator + pin.name_ + " (" +
-                          TypeText(pin.type_, type_name) + ")";
-            entry.module_ =
-                module_name ? module_name(node.module_id_) : std::string{};
-            entry.category_ = node.category_;
-            entry.pin_ = PickerPin{.is_input_ = pin.is_input_,
-                                   .index_ = kIndex,
-                                   .name_ = pin.name_,
-                                   .type_ = pin.type_};
-            entry.search_names_ = {node.name_, pin.name_};
-            entries.push_back(std::move(entry));
+        }
+
+        const auto kAddPin = [&](const std::string &name, core::DataType type,
+                                 bool is_input, std::size_t index) {
+            const PinEnd kEnd{.node_ = std::nullopt,
+                              .part_ = PartOf(is_input),
+                              .type_ = type};
+            if (CheckConnectionRule(kStart, kEnd) != ConnectionRule::kAllowed) {
+                return;
+            }
+
+            entries.push_back({
+                .type_ = node.id_,
+                .name_ = node.name_ + kPinSeparator + name + " (" +
+                         TypeText(type, type_name) + ")",
+                .module_ =
+                    module_name ? module_name(node.module_id_) : std::string{},
+                .category_ = node.category_,
+                .pin_ = PickerPin{.is_input_ = is_input,
+                                  .index_ = index,
+                                  .name_ = name,
+                                  .type_ = type},
+                .search_names_ = {node.name_, name},
+                .configuration_ = config,
+            });
+        };
+
+        if (config) {
+            const bool kNeedsInput = dragged.pin_.part_ == HitPart::kOutputPin;
+            const auto &pins =
+                kNeedsInput ? config->input_pins_ : config->output_pins_;
+            for (std::size_t index = 0; index < pins.size(); ++index) {
+                kAddPin(pins[index].name_, pins[index].type_, kNeedsInput,
+                        index);
+            }
+        } else {
+            std::size_t input_index = 0;
+            std::size_t output_index = 0;
+            for (const core::NodePinDescriptor &pin : node.pins_) {
+                const std::size_t kIndex =
+                    pin.is_input_ ? input_index++ : output_index++;
+                kAddPin(pin.name_, pin.type_, pin.is_input_, kIndex);
+            }
         }
     }
     return entries;

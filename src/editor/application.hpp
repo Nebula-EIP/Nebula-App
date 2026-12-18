@@ -108,8 +108,9 @@ class Application {
     void OpenNodePicker(utils::WrappedVector2 screen_position,
                         utils::WrappedVector2 world_spawn);
     /// @return The created node, or nothing when it could not be created.
-    std::optional<core::NodeId> CreateNode(core::NodeType type,
-                                           utils::WrappedVector2 position);
+    std::optional<core::NodeId> CreateNode(
+        core::NodeType type, utils::WrappedVector2 position,
+        const core::capa::NodeConfiguration *configuration = nullptr);
     core::NodeId CreateNodeFromConfiguration(
         core::NodeType type, const core::capa::NodeConfiguration &config,
         std::string title, utils::WrappedVector2 position);

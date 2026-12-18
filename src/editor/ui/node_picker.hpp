@@ -53,6 +53,8 @@ struct NodePickerEntry {
     /// Names a search matches (the node name and the pin name). Empty: the
     /// search matches name_.
     std::vector<std::string> search_names_{};
+    /// Configuration to create when the selected pin requires a different type.
+    std::optional<core::capa::NodeConfiguration> configuration_{};
 };
 
 /**

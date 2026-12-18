@@ -49,17 +49,20 @@ struct DraggedPin {
  * dragged pin, one entry per pin, labelled "Node › pin (type)".
  *
  * A pin fits when CheckConnectionRule accepts it (opposite direction, same
- * type) and its node comes from the module of the dragged node. Entries keep
- * the catalog order, then the order of the pins in the node.
+ * type) and its node comes from the module of the dragged node. If the module
+ * provides a configuration for the dragged type, use its resolved pins.
+ * Entries keep the catalog order, then the order of the pins in the node.
  *
  * @param module_name Returns the displayed name of a module (top folder).
  * @param type_name Returns the name of a type of the dragged node's module.
  * May be empty, or return an empty name: the type is then shown by id.
+ * @param nodes The dragged node's module capability, if available.
  */
 [[nodiscard]] std::vector<NodePickerEntry> LinkDropEntries(
     const core::NodeCatalog &catalog, const DraggedPin &dragged,
     const std::function<std::string(core::ModuleId)> &module_name,
-    const TypeNameResolver &type_name = {});
+    const TypeNameResolver &type_name = {},
+    const core::capa::INodeListCapability *nodes = nullptr);
 
 /**
  * @brief Finds, on a node just created, the pin a picker entry stands for:

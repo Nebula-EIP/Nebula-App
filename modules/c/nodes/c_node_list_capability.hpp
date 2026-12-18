@@ -34,7 +34,8 @@ namespace properties {
  * @brief Node list capability for the C module.
  * Provides the node catalogue, pins, and default properties for C nodes.
  */
-class CNodeListCapability : public core::capa::INodeListCapability {
+class CNodeListCapability : public core::capa::INodeListCapability,
+                            public core::capa::IPinTypeNodeConfiguration {
    public:
     explicit CNodeListCapability(core::capa::ITypeListCapability *types_capa);
     ~CNodeListCapability() override = default;
@@ -54,6 +55,9 @@ class CNodeListCapability : public core::capa::INodeListCapability {
      */
     core::capa::NodeConfiguration ResolveNodeConfiguration(
         core::NodeType type, const core::PropertyMap &properties) const override;
+
+    std::optional<core::capa::NodeConfiguration> ConfigureNodeForPinType(
+        core::NodeType type, core::DataType pin_type) const override;
 
    private:
     struct RegisteredNode {
