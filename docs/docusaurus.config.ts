@@ -102,6 +102,12 @@ const config: Config = {
           label: 'Development',
         },
         {
+          type: 'docSidebar',
+          sidebarId: 'issuesSidebar',
+          position: 'left',
+          label: 'Issues Archive',
+        },
+        {
           href: apiReferencePath,
           label: 'API Reference',
           position: 'left',
