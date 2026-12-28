@@ -37,6 +37,7 @@
 #include "ui/node_picker.hpp"
 #include "ui/notification_stack.hpp"
 #include "ui/top_bar.hpp"
+#include "ui/type_propagation.hpp"
 #include "utils/raylib_wrapper.hpp"
 
 namespace editor {
@@ -167,6 +168,26 @@ class Application {
      *
      */
     void ApplyPropertyChanges();
+
+    /**
+     * @brief Shows why an edit was refused, and selects the first of the
+     * connections that block it (if any), so that Suppr removes it.
+     *
+     */
+    void ShowBlockedEdit(std::string message,
+                         const std::vector<core::ConnectionId> &blocking);
+
+    /**
+     * @brief Node list capability of the loaded module, null without module.
+     *
+     */
+    const core::capa::INodeListCapability *NodeList() const;
+
+    /// Title shown on a node, "?" when it has no view.
+    std::string NodeTitle(core::NodeId node_id) const;
+
+    /// Updates the views of nodes whose pins changed type.
+    void RefreshNodeViews(const std::vector<core::NodeId> &node_ids);
 
     /**
      * @brief Selects the connection under the given world-space position.

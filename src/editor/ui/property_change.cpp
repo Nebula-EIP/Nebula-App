@@ -11,38 +11,10 @@
 
 #include "property_change.hpp"
 
-#include <algorithm>
-#include <exception>
 #include <string>
-#include <vector>
+#include <utility>
 
 namespace editor::ui {
-
-namespace {
-
-void CollectChanges(const std::vector<core::Pin> &current,
-                    const std::vector<core::Pin> &wanted, bool is_input,
-                    std::vector<PinTypeChange> &changes) {
-    const std::size_t kCount = std::min(current.size(), wanted.size());
-    for (std::size_t index = 0; index < kCount; ++index) {
-        if (current[index].type_ != wanted[index].type_) {
-            changes.push_back(PinTypeChange{
-                .pin_id_ = current[index].id_,
-                .is_input_ = is_input,
-                .from_ = current[index].type_,
-                .to_ = wanted[index].type_,
-            });
-        }
-    }
-}
-
-std::string PinName(const core::Node &node, const PinTypeChange &change) {
-    const core::Pin *pin = change.is_input_ ? node.InputPin(change.pin_id_)
-                                            : node.OutputPin(change.pin_id_);
-    return pin == nullptr ? std::string{"?"} : pin->name_;
-}
-
-}  // namespace
 
 PropertyChangeOutcome ApplyPropertyChange(
     core::Graph &graph, const core::capa::INodeListCapability *nodes,
@@ -65,69 +37,50 @@ PropertyChangeOutcome ApplyPropertyChange(
         wanted.insert_or_assign(id, property);
     }
 
-    if (nodes != nullptr) {
-        try {
-            const core::capa::NodeConfiguration kConfig =
-                nodes->ResolveNodeConfiguration(node->Type(), wanted);
-            CollectChanges(node->InputPins(), kConfig.input_pins_, true,
-                           outcome.pin_changes_);
-            CollectChanges(node->OutputPins(), kConfig.output_pins_, false,
-                           outcome.pin_changes_);
-        } catch (const std::exception &) {
-            // Unknown to the module: its pins do not depend on properties.
-            outcome.pin_changes_.clear();
+    GraphEdit edit;
+    edit.edited_node_ = node_id;
+    edit.edited_properties_ = std::move(wanted);
+    const TypePlan kPlan = PlanTypes(graph, nodes, edit);
+
+    for (const core::PinTypeUpdate &update : kPlan.updates_) {
+        if (update.node_id_ == node_id) {
+            const core::Pin *pin = update.is_input_
+                                       ? node->InputPin(update.pin_id_)
+                                       : node->OutputPin(update.pin_id_);
+            outcome.pin_changes_.push_back({.pin_id_ = update.pin_id_,
+                                            .is_input_ = update.is_input_,
+                                            .from_ = pin->type_,
+                                            .to_ = update.type_});
         }
     }
 
-    // A connected pin keeps its type: the whole change is refused.
-    for (const PinTypeChange &change : outcome.pin_changes_) {
-        const auto kConnections =
-            graph.PinConnections(node_id, change.pin_id_, change.is_input_);
-        if (kConnections.empty()) {
-            continue;
-        }
-        if (!outcome.blocked_pin_) {
-            outcome.blocked_pin_ = change;
-        }
-        outcome.blocking_connections_.insert(
-            outcome.blocking_connections_.end(), kConnections.begin(),
-            kConnections.end());
-    }
-    if (outcome.blocked_pin_) {
-        const PinTypeChange &pin = *outcome.blocked_pin_;
-        std::vector<core::NodeId> others;
-        for (const core::ConnectionId kId : outcome.blocking_connections_) {
-            const core::Connection &connection =
-                graph.GetAllConnections().at(kId);
-            const core::NodeId kOther = connection.from_node_ == node_id
-                                            ? connection.to_node_
-                                            : connection.from_node_;
-            if (std::find(others.begin(), others.end(), kOther) ==
-                others.end()) {
-                others.push_back(kOther);
+    if (!kPlan.Allowed()) {
+        const TypeConflict &first = kPlan.conflicts_.front();
+        outcome.blocked_node_ = first.node_;
+        outcome.blocked_pin_ = first.change_;
+        outcome.blocking_connections_ = BlockingConnections(kPlan.conflicts_);
+        outcome.error_ = DescribeConflicts(graph, kPlan.conflicts_, type_name,
+                                           node_title, node_id);
+        // The module may know better why (float operands and "%").
+        const auto *typed_nodes =
+            dynamic_cast<const core::capa::IInputTypedNodeConfiguration *>(
+                nodes);
+        if (typed_nodes != nullptr && first.node_ == node_id &&
+            first.change_.is_input_) {
+            const std::string kReason = typed_nodes->InputRefusalReason(
+                node->Type(), edit.edited_properties_, first.change_.from_);
+            if (!kReason.empty()) {
+                outcome.error_ = kReason + " " + outcome.error_;
             }
         }
-        std::string names;
-        for (std::size_t index = 0; index < others.size(); ++index) {
-            if (index > 0) names += ", ";
-            names += "« " + node_title(others[index]) + " »";
-        }
-        const bool kSeveral = outcome.blocking_connections_.size() > 1;
-        outcome.error_ = std::string{"Impossible de passer "} +
-                         (pin.is_input_ ? "l'entrée" : "la sortie") + " « " +
-                         PinName(*node, pin) + " » de " + type_name(pin.from_) +
-                         " à " + type_name(pin.to_) + " : elle est reliée à " +
-                         names + ". Supprimez d'abord " +
-                         (kSeveral ? "ces liaisons." : "cette liaison.");
         return outcome;
     }
 
+    graph.SetPinTypes(kPlan.updates_);
     for (const auto &[id, property] : changes) {
         node->SetProperty(id, property);
     }
-    for (const PinTypeChange &change : outcome.pin_changes_) {
-        graph.SetPinType(node_id, change.pin_id_, change.is_input_, change.to_);
-    }
+    outcome.retyped_nodes_ = kPlan.ChangedNodes();
     outcome.applied_ = true;
     return outcome;
 }

@@ -143,7 +143,9 @@ std::optional<HitResult> ResolvePickerPin(const core::Node &node,
 
 ConnectionOutcome LinkNewNode(core::Graph &graph, const HitResult &dragged,
                               core::NodeId new_node, const PickerPin &pin,
-                              const TypeNameResolver &type_name) {
+                              const TypeNameResolver &type_name,
+                              const core::capa::INodeListCapability *nodes,
+                              const NodeTitleResolver &node_title) {
     ConnectionOutcome outcome;
     const core::Node *node = graph.GetNode(new_node);
     const std::optional<HitResult> kTarget =
@@ -153,7 +155,8 @@ ConnectionOutcome LinkNewNode(core::Graph &graph, const HitResult &dragged,
                          " » est introuvable sur le nouveau node.";
     } else {
         // Same order as a manual drag: from the dragged pin to the new one.
-        outcome = RequestConnection(graph, dragged, *kTarget, type_name);
+        outcome = RequestConnection(graph, dragged, *kTarget, type_name, nodes,
+                                    node_title);
         if (outcome.Succeeded()) {
             return outcome;
         }
