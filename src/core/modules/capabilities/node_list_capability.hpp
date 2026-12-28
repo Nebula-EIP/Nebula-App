@@ -131,6 +131,53 @@ class IPinTypeNodeConfiguration {
 };
 
 /**
+ * @brief Optional interface for modules with nodes whose pins depend on what
+ * is connected to their inputs (a C operator computes in float as soon as one
+ * operand is a float).
+ *
+ * The editor asks again each time an input is connected or disconnected, or
+ * when the type of a connected output changes.
+ */
+class IInputTypedNodeConfiguration {
+   public:
+    virtual ~IInputTypedNodeConfiguration() = default;
+
+    /**
+     * @brief Get the configuration of a node instance for its properties and
+     * its connected inputs.
+     *
+     * An input accepts what is connected to it by returning a pin of that very
+     * type. Any other type refuses the connection.
+     *
+     * @param type The node type.
+     * @param properties The properties of the node instance.
+     * @param connected_types For each input pin, by position, the type of the
+     * output connected to it, 0 when it is not connected.
+     *
+     * @return The configuration, or empty when the pins of this node do not
+     * depend on its connections: its types must then match strictly.
+     */
+    virtual std::optional<NodeConfiguration> ResolveConnectedNode(
+        NodeType type, const PropertyMap &properties,
+        const std::vector<DataType> &connected_types) const = 0;
+
+    /**
+     * @brief Explains to the user why the inputs of a node refuse a type.
+     *
+     * @return The message, empty when the module has nothing more precise to
+     * say than "these types do not match".
+     */
+    virtual std::string InputRefusalReason(NodeType type,
+                                           const PropertyMap &properties,
+                                           DataType refused) const {
+        (void)type;
+        (void)properties;
+        (void)refused;
+        return {};
+    }
+};
+
+/**
  * @brief Reusable node list capability backed by registered nodes.
  *
  * Modules register their nodes with their configuration before the core assigns
