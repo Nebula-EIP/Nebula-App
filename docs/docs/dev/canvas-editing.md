@@ -22,7 +22,9 @@ movement handled by `NodeCanvas` (`src/editor/ui/node_canvas.cpp`).
 | Paste | `Ctrl+V` (at the cursor) | Édition > Coller (middle of the view) |
 
 - **Delete** removes the selected connection and the selected nodes.
-  `Graph::RemoveNode` also removes every connection of a deleted node.
+  `Graph::RemoveNode` also removes every connection of a deleted node. Refused
+  when an `Operator` losing a `float` operand would change the type of a
+  `result` still in use (see [Node Editing](./node-editing.md)).
 - **Duplicate** calls `Graph::DuplicateNode`: same type, same pins (ids, names,
   types) and same properties, a new id and **no connection**. Copies appear
   30 units down-right of their original and replace it in the selection.
@@ -54,7 +56,12 @@ window:
 | Two inputs / two outputs | Impossible de relier deux entrées (sorties)... |
 | Same node on both ends | Un node ne peut pas être relié à lui-même. |
 | Different types | Types incompatibles : la sortie « int » ne peut pas aller dans l'entrée « bool ». |
+| `float` on a `%` operator | L'opérateur « % » n'accepte pas « float »... |
+| A pin further down cannot follow | Connexion refusée. Impossible de passer la sortie « result »... |
 | Any other graph error | Connexion impossible : ... |
+
+Types must be equal, except on the operands of an `Operator`, which adapt to
+the link (see [Node Editing](./node-editing.md)).
 
 An input accepts a **single** connection and the **new link takes priority**:
 dropping a link on an occupied input removes the old link and keeps the new one

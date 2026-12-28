@@ -107,7 +107,7 @@ raylib's input into flags, so the behavior is unit tested without a window.
 | --- | --- |
 | Variable | Nom (C++ identifier), Type |
 | Literal | Valeur (depends on the type), Type |
-| Operator | Opérateur: `+ - * / %` |
+| Operator | Opérateur: `+ - * / %`, comparisons, `&&`, `\|\|`; Type (of the operands that are not connected) |
 | Condition | Condition (checkbox) |
 | Function | Nom (C++ identifier) |
 | Loop and others | none |
@@ -127,12 +127,54 @@ A Variable or a Literal outputs the type it holds:
 pins for the new properties (default: `GetNodeConfiguration(type)`, pins do not
 depend on properties). Pins are matched by position.
 
-A connected pin **never** changes type. If a change would modify a connected
-pin, it is **refused as a whole**: nothing changes in the graph, a warning
+A connection **never** links two different types. If a change would make one do
+so, it is **refused as a whole**: nothing changes in the graph, a warning
 names the pin and the linked nodes, the pin turns red and the first blocking
 link is selected (nodes are unselected) so `Suppr` removes it. Then the type
-can be changed. `Graph::SetPinType` enforces the same rule
-(`TypeMismatchException` on a connected pin).
+can be changed. `Graph::SetPinType` (one free pin) and `Graph::SetPinTypes`
+(several pins at once, connected or not) enforce it in the graph with
+`TypeMismatchException`.
+
+## Operand types of an Operator
+
+An `Operator` adapts to what is connected to it, like C's usual arithmetic
+conversions. A connected operand **takes the type of the output feeding it**,
+and the result follows:
+
+| Operator | Accepted operands | `result` |
+| --- | --- | --- |
+| `+ - * /` | `int`, `float`, `bool`, `char`, mixed or not | `float` if an operand is `float`, else `int` |
+| `%` | `int`, `bool`, `char` | `int` |
+| `== != < <= > >=` | `int`, `float`, `bool`, `char`, mixed or not | `bool` |
+| `&& \|\|` | `bool` only | `bool` |
+
+- `int / int` is an integer division: its result stays `int`.
+- `bool` and `char` are promoted to `int`, so `char + char` is an `int`.
+- `%` with a `float` is **refused with a message** (no `fmod`), when linking
+  and when switching the operator to `%`.
+- An operand that is not connected has the type of the **Type** field (`int` by
+  default). With Type `string`, both operands must be strings (`+` and
+  comparisons). `void` is always refused.
+
+Every other node still requires strictly equal types.
+
+How it works:
+
+- `ITypeListCapability::IsImplicitlyConvertible(from, to)` says which types the
+  language converts (default: none).
+- `IInputTypedNodeConfiguration::ResolveConnectedNode(type, properties,
+  connected_types)` (optional, implemented by the module's node list) gives the
+  pins of a node for its connected inputs.
+- `ui::PlanTypes` (`src/editor/ui/type_propagation.hpp`) computes the types
+  after an edit **before** touching the graph, and follows them down the chain
+  (`(a + b) * c`). Connecting, replacing, disconnecting, deleting, changing a
+  property and pasting all use it.
+- If the new `result` type reaches a pin that cannot follow (a `Variable` of
+  type `int`), the edit is refused and the blocking link is selected. This also
+  goes for **deletions**: only the final state counts, so selecting both ends
+  and deleting them together works.
+- `Graph::Connect` stays strict: the types are adapted just before it is
+  called, so a saved or copied graph never holds a mixed connection.
 
 ## Generated C++
 
