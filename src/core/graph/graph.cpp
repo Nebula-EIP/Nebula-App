@@ -12,6 +12,9 @@
 #include "graph.hpp"
 
 #include <algorithm>
+#include <map>
+#include <tuple>
+#include <utility>
 
 #include "exception/graph_exception/connection_exception.hpp"
 #include "exception/graph_exception/node_exception.hpp"
@@ -172,6 +175,58 @@ void Graph::SetPinType(NodeId node_id, PinId pin_id, bool is_input,
             "Cannot change the type of a connected pin");
     }
     kPin->type_ = type;
+}
+
+void Graph::SetPinTypes(const std::vector<PinTypeUpdate> &updates) {
+    using PinKey = std::tuple<NodeId, PinId, bool>;
+    std::map<PinKey, DataType> wanted;
+    std::vector<std::pair<Pin *, DataType>> pins_to_set;
+    for (const PinTypeUpdate &update : updates) {
+        if (!HasNode(update.node_id_)) {
+            throw NodeNotFoundException("Node not found in the graph");
+        }
+        Node &node = nodes_.at(update.node_id_);
+        std::vector<Pin> &pins =
+            update.is_input_ ? node.input_pins_ : node.output_pins_;
+        const auto kPin = std::find_if(
+            pins.begin(), pins.end(),
+            [&update](const Pin &pin) { return pin.id_ == update.pin_id_; });
+        if (kPin == pins.end()) {
+            throw PinNotFoundException(update.is_input_
+                                           ? "Input pin not found"
+                                           : "Output pin not found");
+        }
+        pins_to_set.emplace_back(&*kPin, update.type_);
+        wanted[{update.node_id_, update.pin_id_, update.is_input_}] =
+            update.type_;
+    }
+
+    // Both ends of a connection always had the same type, data_type_: it is
+    // the type of the end that does not change.
+    std::vector<std::pair<Connection *, DataType>> connections_to_set;
+    for (auto &[id, connection] : connections_) {
+        (void)id;
+        const auto kOut =
+            wanted.find({connection.from_node_, connection.out_pin_, false});
+        const auto kIn =
+            wanted.find({connection.to_node_, connection.in_pin_, true});
+        const DataType kOutType =
+            kOut != wanted.end() ? kOut->second : connection.data_type_;
+        const DataType kInType =
+            kIn != wanted.end() ? kIn->second : connection.data_type_;
+        if (kOutType != kInType) {
+            throw TypeMismatchException(
+                "Cannot give different types to connected pins");
+        }
+        connections_to_set.emplace_back(&connection, kOutType);
+    }
+
+    for (const auto &[pin, type] : pins_to_set) {
+        pin->type_ = type;
+    }
+    for (const auto &[connection, type] : connections_to_set) {
+        connection->data_type_ = type;
+    }
 }
 
 std::vector<ConnectionId> Graph::PinConnections(NodeId node_id, PinId pin_id,

@@ -52,6 +52,16 @@ struct Pin {
 };
 
 /**
+ * @brief New type wanted for a pin of a graph
+ */
+struct PinTypeUpdate {
+    NodeId node_id_;
+    PinId pin_id_;
+    bool is_input_;
+    DataType type_;
+};
+
+/**
  * @brief Represents a typed value storage
  */
 struct Property {
