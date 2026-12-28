@@ -1,0 +1,138 @@
+<map id="src/core/graph/datatypes.hpp" name="src/core/graph/datatypes.hpp">
+<area shape="rect" id="Node000001" title="Declares all types commonly used in the core library." alt="" coords="2158,5,2368,33"/>
+<area shape="rect" id="Node000002" href="$graph_8hpp.html" title="The graph is a collection of nodes connected together." alt="" coords="1207,275,1389,302"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2140,30,1992,51,1910,65,1829,84,1677,131,1531,186,1409,238,1326,277,1324,272,1406,233,1529,181,1675,125,1828,78,1909,60,1991,46,2145,29"/>
+<area shape="rect" id="Node000007" href="$validation__capability_8hpp.html" title="Defines the capability interface for a module to validate a graph before code generation or compilati..." alt="" coords="337,359,549,404"/>
+<area shape="poly" id="edge81_Node000001_Node000007" title=" " alt="" coords="2140,21,1997,27,1819,37,1623,55,1429,84,1291,113,1152,147,884,226,656,303,500,361,497,356,654,298,882,221,1150,142,1290,107,1428,78,1623,50,1818,32,1997,22,2145,20"/>
+<area shape="rect" id="Node000028" href="$node_8hpp.html" title="Definition of the Node class." alt="" coords="1229,182,1406,210"/>
+<area shape="poly" id="edge41_Node000001_Node000028" title=" " alt="" coords="2140,26,1818,47,1657,63,1592,73,1542,84,1482,105,1424,133,1338,184,1336,179,1422,128,1480,100,1541,78,1591,67,1657,58,1817,41,2145,24"/>
+<area shape="rect" id="Node000031" href="$node__list__capability_8hpp.html" title="Defines the capability for a module to provide custom nodes." alt="" coords="1840,81,2051,126"/>
+<area shape="poly" id="edge49_Node000001_Node000031" title=" " alt="" coords="2195,38,2031,83,2029,78,2200,37"/>
+<area shape="rect" id="Node000037" href="$node__catalog_8hpp.html" title="Facade for accessing module nodes cleanly for the renderer." alt="" coords="2567,359,2730,404"/>
+<area shape="poly" id="edge82_Node000001_Node000037" title=" " alt="" coords="2383,23,2467,37,2554,63,2597,83,2636,107,2671,137,2700,172,2717,208,2720,240,2713,273,2700,312,2688,338,2671,361,2668,356,2683,335,2695,310,2708,271,2715,239,2712,209,2695,175,2667,140,2633,111,2594,87,2553,68,2466,42,2383,28"/>
+<area shape="rect" id="Node000039" href="$node__picker_8hpp.html" title="Declaration of the NodePicker class, the searchable tree of the nodes provided by the loaded modules,..." alt="" coords="2131,452,2265,496"/>
+<area shape="poly" id="edge88_Node000001_Node000039" title=" " alt="" coords="2222,39,2179,67,2137,102,2118,122,2104,144,2094,169,2091,195,2091,290,2093,314,2100,338,2122,382,2150,421,2177,452,2172,451,2145,424,2117,385,2095,340,2088,315,2086,290,2086,194,2089,167,2099,142,2114,119,2133,98,2176,63,2217,41"/>
+<area shape="rect" id="Node000041" href="$renderer__capability_8hpp.html" title="Defines the UI components that can be provided by a renderer capability." alt="" coords="2785,81,2997,126"/>
+<area shape="poly" id="edge71_Node000001_Node000041" title=" " alt="" coords="2384,33,2742,78,2788,87,2782,87,2741,84,2384,38"/>
+<area shape="rect" id="Node000043" href="$component__adapter_8hpp.html" title="Draws the components a module describes for a node and turns user input on them into the components&#39; ..." alt="" coords="3046,174,3221,218"/>
+<area shape="poly" id="edge87_Node000001_Node000043" title=" " alt="" coords="2383,18,2543,22,2724,31,2891,49,2958,62,3009,79,3044,98,3074,123,3120,174,3115,173,3071,127,3041,102,3007,83,2957,68,2890,55,2723,37,2543,27,2384,24"/>
+<area shape="rect" id="Node000045" href="$type__list__capability_8hpp.html" title="Interface class for the type list capability." alt="" coords="2245,81,2457,126"/>
+<area shape="poly" id="edge77_Node000001_Node000045" title=" " alt="" coords="2289,41,2330,81,2325,80,2287,46"/>
+<area shape="rect" id="Node000047" href="$nebula__file_8hpp.html" title="Savefile and loadfile for Nebula editor." alt="" coords="2861,452,2993,496"/>
+<area shape="poly" id="edge83_Node000001_Node000047" title=" " alt="" coords="2383,21,2552,27,2747,39,2929,55,3003,66,3060,78,3132,94,3197,108,3223,119,3244,136,3257,161,3262,194,3262,290,3254,332,3233,368,3202,397,3164,420,3121,438,3076,452,2993,469,2993,463,3075,447,3119,433,3161,415,3199,393,3229,365,3249,331,3256,290,3256,195,3252,162,3240,139,3220,124,3195,113,3131,99,3058,84,3002,71,2928,60,2746,44,2552,33,2384,26"/>
+<area shape="rect" id="Node000003" href="$graph_8cpp.html" title="Implementation of the graph class." alt="" coords="1116,368,1298,395"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1277,312,1221,369,1219,365,1272,315"/>
+<area shape="rect" id="Node000004" href="$exporter__capability_8hpp_source.html" title=" " alt="" coords="1739,359,1950,404"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="1397,303,1726,356,1741,361,1736,361,1725,362,1397,308"/>
+<area shape="rect" id="Node000005" href="$importer__capability_8hpp.html" title="Defines the IImporterCapability interface for modules." alt="" coords="831,359,1042,404"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="1228,307,1024,361,1023,356,1233,306"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="1189,298,909,324,567,362,550,364,548,359,567,356,908,319,1194,297"/>
+<area shape="rect" id="Node000009" href="$graph__validation_8hpp.html" title="Runs graph validation through a module validation capability and highlights affected nodes and pins i..." alt="" coords="271,452,410,496"/>
+<area shape="poly" id="edge21_Node000002_Node000009" title=" " alt="" coords="1189,293,1045,302,877,314,722,333,659,346,612,361,597,371,587,382,577,394,562,406,497,431,411,457,410,452,495,426,559,401,574,390,583,379,593,367,610,357,658,341,721,328,877,309,1045,297,1194,292"/>
+<area shape="rect" id="Node000012" href="$application_8hpp.html" title="Declaration of the Application class, which manages the main loop, window, and module loading for the..." alt="" coords="1933,553,2119,580"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="1364,305,1418,326,1469,357,1488,375,1501,393,1518,429,1536,463,1550,479,1570,494,1597,507,1635,518,1730,536,1835,549,1935,560,1929,560,1834,554,1729,541,1633,523,1595,512,1567,499,1546,483,1531,466,1513,432,1497,396,1484,378,1465,361,1415,331,1364,310"/>
+<area shape="rect" id="Node000014" href="$connection__request_8hpp.html" title="Turns a pin&#45;to&#45;pin drag on the canvas into a graph connection, or into an error message the user can ..." alt="" coords="1124,452,1298,496"/>
+<area shape="poly" id="edge14_Node000002_Node000014" title=" " alt="" coords="1194,303,1144,326,1124,342,1107,360,1099,381,1107,402,1129,429,1159,452,1154,451,1125,433,1102,405,1094,381,1102,358,1120,338,1142,322,1189,304"/>
+<area shape="rect" id="Node000016" href="$link__drop_8hpp.html" title="A link dragged from a pin and released on empty canvas: the nodes that can be linked to the pin,..." alt="" coords="1140,544,1266,589"/>
+<area shape="poly" id="edge22_Node000002_Node000016" title=" " alt="" coords="1189,290,1087,297,976,307,925,316,880,328,845,343,821,361,812,379,812,399,819,420,830,441,859,476,879,494,910,513,943,527,1012,548,1080,559,1142,566,1137,566,1080,564,1011,553,941,532,907,517,876,498,856,480,826,444,814,422,806,400,807,378,817,357,842,338,878,323,924,311,975,302,1086,291,1194,289"/>
+<area shape="rect" id="Node000018" href="$node__canvas_8hpp.html" title="Declaration of the NodeCanvas class, which manages the display and interaction of nodes in the editor..." alt="" coords="623,359,757,404"/>
+<area shape="poly" id="edge23_Node000002_Node000018" title=" " alt="" coords="1188,301,997,327,776,362,758,365,756,360,775,356,996,321,1193,300"/>
+<area shape="rect" id="Node000022" href="$node__clipboard_8hpp.html" title="Copy / paste of canvas nodes (Ctrl+C / Ctrl+V)." alt="" coords="1321,359,1456,404"/>
+<area shape="poly" id="edge30_Node000002_Node000022" title=" " alt="" coords="1322,311,1369,359,1364,358,1321,316"/>
+<area shape="rect" id="Node000024" href="$property__change_8hpp.html" title="Applies the property changes made in a node&#39;s fields to the graph." alt="" coords="1580,452,1738,496"/>
+<area shape="poly" id="edge33_Node000002_Node000024" title=" " alt="" coords="1371,304,1441,326,1512,357,1542,378,1570,402,1633,452,1628,451,1567,406,1539,382,1510,361,1439,331,1371,310"/>
+<area shape="rect" id="Node000026" href="$type__propagation_8hpp.html" title="Works out the pin types an edit of the graph leads to, before making it." alt="" coords="1580,359,1714,404"/>
+<area shape="poly" id="edge36_Node000002_Node000026" title=" " alt="" coords="1363,304,1582,362,1577,363,1363,310"/>
+<area shape="rect" id="Node000006" href="$importer__capability_8cpp.html" title="Implementation of the handler&#45;based importer capability." alt="" coords="889,452,1101,496"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="960,414,984,452,979,451,957,419"/>
+<area shape="rect" id="Node000008" href="$validation__capability_8cpp.html" title="Implementation of helper queries on core::capa::ValidationResult." alt="" coords="35,452,246,496"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="354,410,214,454,212,449,358,407"/>
+<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="410,412,367,453,363,449,405,415"/>
+<area shape="rect" id="Node000010" href="$application_8cpp.html" title="Implementation of the Application class, which manages the main loop, window, and module loading for ..." alt="" coords="1433,646,1618,673"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="368,506,412,555,433,575,449,587,505,599,601,609,860,622,1278,634,1435,650,1430,649,1278,640,860,628,600,615,504,605,447,591,429,579,408,559,366,511"/>
+<area shape="rect" id="Node000011" href="$graph__validation_8cpp.html" title="Implementation of editor graph validation display and node/pin error highlighting." alt="" coords="247,544,386,589"/>
+<area shape="poly" id="edge10_Node000009_Node000011" title=" " alt="" coords="333,509,324,546,320,543,329,513"/>
+<area shape="poly" id="edge12_Node000012_Node000010" title=" " alt="" coords="1941,584,1599,648,1598,642,1935,584"/>
+<area shape="rect" id="Node000013" href="$main_8cpp.html" title="Main entry point for the editor application." alt="" coords="1953,646,2099,673"/>
+<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="2028,594,2028,647,2024,643,2024,598"/>
+<area shape="poly" id="edge15_Node000014_Node000010" title=" " alt="" coords="1313,495,1416,520,1455,532,1477,542,1497,566,1512,595,1526,646,1521,643,1507,597,1493,569,1473,546,1453,537,1414,525,1313,500"/>
+<area shape="poly" id="edge16_Node000014_Node000012" title=" " alt="" coords="1313,494,1615,527,1935,558,1929,558,1614,532,1313,499"/>
+<area shape="rect" id="Node000015" href="$connection__request_8cpp.html" title="Implementation of the canvas connection request." alt="" coords="1290,544,1463,589"/>
+<area shape="poly" id="edge17_Node000014_Node000015" title=" " alt="" coords="1265,502,1340,544,1334,544,1264,507"/>
+<area shape="poly" id="edge18_Node000014_Node000016" title=" " alt="" coords="1210,510,1207,546,1203,542,1206,514"/>
+<area shape="poly" id="edge19_Node000016_Node000010" title=" " alt="" coords="1282,587,1481,645,1476,645,1281,593"/>
+<area shape="rect" id="Node000017" href="$link__drop_8cpp.html" title="Implementation of the link drop helpers." alt="" coords="1140,637,1266,682"/>
+<area shape="poly" id="edge20_Node000016_Node000017" title=" " alt="" coords="1205,603,1205,639,1201,635,1201,606"/>
+<area shape="poly" id="edge25_Node000018_Node000009" title=" " alt="" coords="605,405,422,454,411,457,409,452,421,449,610,403"/>
+<area shape="poly" id="edge24_Node000018_Node000012" title=" " alt="" coords="728,411,796,456,837,477,878,494,962,512,1067,524,1187,531,1315,534,1564,537,1758,542,1935,557,1929,557,1758,547,1564,542,1315,540,1187,536,1066,529,961,517,877,499,834,482,794,461,727,416"/>
+<area shape="rect" id="Node000019" href="$node__canvas_8cpp.html" title="Implementation of the NodeCanvas class, which manages the display and interaction of nodes in the edi..." alt="" coords="631,452,765,496"/>
+<area shape="poly" id="edge26_Node000018_Node000019" title=" " alt="" coords="694,417,698,453,694,450,691,421"/>
+<area shape="rect" id="Node000020" href="$renderer_8hpp.html" title="Declaration of the Renderer class, which manages the rendering loop and drawing of the graph." alt="" coords="434,460,607,488"/>
+<area shape="poly" id="edge27_Node000018_Node000020" title=" " alt="" coords="638,410,546,462,544,457,633,413"/>
+<area shape="poly" id="edge28_Node000020_Node000012" title=" " alt="" coords="589,489,619,494,792,513,938,524,1067,529,1187,530,1437,530,1584,533,1758,542,1935,557,1929,557,1758,547,1584,539,1437,536,1187,535,1067,534,938,529,791,518,619,499,589,494"/>
+<area shape="rect" id="Node000021" href="$renderer_8cpp.html" title="Implementation of the Renderer class, which manages the rendering loop and drawing of the graph." alt="" coords="460,553,631,580"/>
+<area shape="poly" id="edge29_Node000020_Node000021" title=" " alt="" coords="529,500,544,554,540,551,527,505"/>
+<area shape="poly" id="edge31_Node000022_Node000012" title=" " alt="" coords="1425,411,1485,463,1526,494,1558,505,1601,515,1709,533,1935,559,1930,559,1708,538,1600,521,1556,510,1523,499,1482,467,1423,417"/>
+<area shape="rect" id="Node000023" href="$node__clipboard_8cpp.html" title="Implementation of the node clipboard." alt="" coords="1321,452,1456,496"/>
+<area shape="poly" id="edge32_Node000022_Node000023" title=" " alt="" coords="1390,417,1390,453,1386,450,1387,421"/>
+<area shape="poly" id="edge34_Node000024_Node000010" title=" " alt="" coords="1618,505,1578,546,1562,572,1549,600,1531,647,1528,643,1544,597,1557,569,1574,543,1613,507"/>
+<area shape="rect" id="Node000025" href="$property__change_8cpp.html" title="Applies the property changes made in a node&#39;s fields to the graph." alt="" coords="1588,544,1746,589"/>
+<area shape="poly" id="edge35_Node000024_Node000025" title=" " alt="" coords="1664,510,1667,546,1663,542,1661,514"/>
+<area shape="poly" id="edge37_Node000026_Node000012" title=" " alt="" coords="1695,410,1751,450,1776,473,1802,494,1840,513,1880,528,1959,552,1954,552,1879,533,1838,518,1799,499,1772,477,1748,454,1693,415"/>
+<area shape="poly" id="edge38_Node000026_Node000014" title=" " alt="" coords="1567,399,1310,454,1299,457,1298,451,1309,449,1562,400"/>
+<area shape="poly" id="edge39_Node000026_Node000024" title=" " alt="" coords="1653,417,1658,453,1654,450,1650,421"/>
+<area shape="rect" id="Node000027" href="$type__propagation_8cpp.html" title="Works out the pin types an edit of the graph leads to, before making it." alt="" coords="1812,452,1946,496"/>
+<area shape="poly" id="edge40_Node000026_Node000027" title=" " alt="" coords="1717,407,1826,451,1821,451,1716,412"/>
+<area shape="poly" id="edge42_Node000028_Node000002" title=" " alt="" coords="1313,223,1303,276,1299,273,1310,227"/>
+<area shape="poly" id="edge43_Node000028_Node000004" title=" " alt="" coords="1370,213,1785,358,1779,359,1369,218"/>
+<area shape="rect" id="Node000029" href="$node__view_8hpp.html" title="Declaration of the NodeView class, which represents a visual node in the editor&#39;s UI." alt="" coords="179,266,313,311"/>
+<area shape="poly" id="edge44_Node000028_Node000029" title=" " alt="" coords="1213,209,314,284,313,279,1214,203"/>
+<area shape="poly" id="edge45_Node000029_Node000014" title=" " alt="" coords="200,323,182,342,166,363,161,383,163,393,169,402,190,414,225,424,331,439,471,446,628,448,931,446,1045,446,1113,449,1127,453,1121,453,1112,454,1045,451,931,452,628,454,470,451,330,444,224,430,187,419,165,406,158,395,155,383,162,361,178,339,203,319"/>
+<area shape="poly" id="edge46_Node000029_Node000016" title=" " alt="" coords="175,320,108,355,74,375,45,398,23,422,10,446,10,470,25,494,67,502,172,511,498,531,1141,560,1138,565,497,536,171,517,66,507,22,499,5,471,5,445,18,419,41,394,71,371,105,350,178,315"/>
+<area shape="poly" id="edge47_Node000029_Node000018" title=" " alt="" coords="328,304,624,365,620,368,328,309"/>
+<area shape="rect" id="Node000030" href="$node__view_8cpp.html" title="Implementation of the NodeView class, which represents a visual node in the editor&#39;s UI." alt="" coords="179,359,313,404"/>
+<area shape="poly" id="edge48_Node000029_Node000030" title=" " alt="" coords="247,324,248,360,243,358,245,329"/>
+<area shape="poly" id="edge50_Node000031_Node000004" title=" " alt="" coords="1946,139,1936,222,1924,268,1907,312,1890,338,1870,361,1867,356,1886,335,1902,310,1919,266,1931,221,1942,143"/>
+<area shape="poly" id="edge68_Node000031_Node000012" title=" " alt="" coords="1975,135,1998,166,2018,203,2034,244,2040,287,2040,383,2036,481,2029,554,2025,551,2031,480,2035,383,2035,288,2029,245,2014,205,1993,169,1973,140"/>
+<area shape="poly" id="edge69_Node000031_Node000024" title=" " alt="" coords="1963,138,1983,196,1996,266,1997,303,1993,339,1983,374,1964,406,1934,420,1877,435,1739,462,1738,457,1876,430,1932,415,1960,402,1978,372,1988,338,1992,303,1991,266,1977,197,1960,142"/>
+<area shape="poly" id="edge70_Node000031_Node000026" title=" " alt="" coords="1926,137,1897,180,1862,220,1816,262,1768,301,1682,361,1680,356,1764,297,1813,258,1858,216,1893,176,1922,140"/>
+<area shape="rect" id="Node000032" href="$node__list__capability_8cpp.html" title="Implementation of the node list capability for modules." alt="" coords="1637,174,1849,218"/>
+<area shape="poly" id="edge51_Node000031_Node000032" title=" " alt="" coords="1886,132,1792,176,1791,171,1881,133"/>
+<area shape="rect" id="Node000033" href="$module_8hpp.html" title="Module interface." alt="" coords="2156,182,2370,210"/>
+<area shape="poly" id="edge52_Node000031_Node000033" title=" " alt="" coords="2036,128,2219,181,2214,182,2036,133"/>
+<area shape="poly" id="edge67_Node000033_Node000012" title=" " alt="" coords="2244,220,2208,268,2152,351,2102,434,2034,555,2031,550,2097,432,2148,348,2204,265,2239,223"/>
+<area shape="rect" id="Node000034" href="$create__module_8hpp.html" title="External function to create a new module instance." alt="" coords="2228,266,2405,311"/>
+<area shape="poly" id="edge53_Node000033_Node000034" title=" " alt="" coords="2279,221,2306,267,2301,265,2277,225"/>
+<area shape="rect" id="Node000035" href="$loader_8hpp.html" title="Module loader interface." alt="" coords="2481,275,2685,302"/>
+<area shape="poly" id="edge54_Node000033_Node000035" title=" " alt="" coords="2324,212,2539,274,2534,274,2324,217"/>
+<area shape="rect" id="Node000038" href="$node__catalog_8cpp.html" title="Implementation of the node catalog." alt="" coords="2347,452,2510,496"/>
+<area shape="poly" id="edge66_Node000033_Node000038" title=" " alt="" coords="2243,221,2230,243,2219,265,2214,288,2219,310,2233,334,2250,356,2291,395,2336,426,2380,452,2375,451,2333,431,2288,399,2246,360,2228,337,2214,312,2209,288,2214,263,2225,240,2239,223"/>
+<area shape="poly" id="edge64_Node000035_Node000012" title=" " alt="" coords="2492,305,2394,331,2355,346,2329,361,2315,377,2308,393,2304,428,2300,463,2293,481,2278,498,2251,511,2201,526,2084,555,2083,550,2200,521,2249,506,2275,494,2288,478,2295,462,2299,427,2303,392,2311,374,2325,357,2353,341,2393,326,2487,306"/>
+<area shape="rect" id="Node000036" href="$loader_8cpp.html" title="ModuleLoader implementation." alt="" coords="2339,368,2542,395"/>
+<area shape="poly" id="edge55_Node000035_Node000036" title=" " alt="" coords="2552,310,2462,369,2460,364,2547,312"/>
+<area shape="poly" id="edge56_Node000035_Node000037" title=" " alt="" coords="2602,313,2635,359,2630,357,2600,318"/>
+<area shape="poly" id="edge65_Node000035_Node000039" title=" " alt="" coords="2502,306,2368,337,2314,351,2284,361,2260,381,2239,405,2209,453,2207,449,2235,402,2256,378,2282,357,2312,345,2367,332,2497,307"/>
+<area shape="poly" id="edge58_Node000037_Node000012" title=" " alt="" coords="2639,417,2617,462,2601,482,2582,499,2542,516,2489,527,2427,534,2361,538,2231,541,2131,547,2087,555,2086,550,2131,542,2231,535,2361,532,2427,529,2488,522,2540,511,2579,494,2598,478,2613,459,2635,420"/>
+<area shape="poly" id="edge59_Node000037_Node000016" title=" " alt="" coords="2620,414,2568,466,2543,486,2523,499,2489,508,2437,515,2293,525,1903,534,1512,538,1365,541,1278,547,1267,549,1266,544,1277,542,1365,536,1512,532,1903,529,2292,520,2437,510,2488,503,2521,494,2540,482,2565,462,2615,416"/>
+<area shape="poly" id="edge57_Node000037_Node000038" title=" " alt="" coords="2584,409,2482,454,2480,449,2579,411"/>
+<area shape="poly" id="edge60_Node000037_Node000039" title=" " alt="" coords="2554,404,2266,463,2265,457,2549,404"/>
+<area shape="poly" id="edge61_Node000039_Node000012" title=" " alt="" coords="2146,503,2051,555,2050,550,2141,505"/>
+<area shape="poly" id="edge62_Node000039_Node000016" title=" " alt="" coords="2112,483,1958,499,1766,509,1616,512,1468,521,1381,531,1278,547,1267,549,1266,544,1277,542,1380,526,1467,516,1616,507,1766,504,1958,494,2117,483"/>
+<area shape="rect" id="Node000040" href="$node__picker_8cpp.html" title="Implementation of the NodePicker class." alt="" coords="2143,544,2277,589"/>
+<area shape="poly" id="edge63_Node000039_Node000040" title=" " alt="" coords="2204,509,2209,546,2205,542,2201,514"/>
+<area shape="poly" id="edge73_Node000041_Node000012" title=" " alt="" coords="2840,134,2818,154,2801,175,2786,204,2778,228,2776,287,2776,383,2772,424,2758,458,2737,485,2708,506,2674,521,2634,532,2542,542,2440,543,2333,540,2228,540,2131,547,2087,555,2086,550,2131,542,2227,534,2333,535,2440,538,2542,537,2633,527,2672,516,2706,501,2733,481,2754,455,2767,423,2771,383,2771,287,2773,227,2781,201,2797,172,2815,151,2835,136"/>
+<area shape="rect" id="Node000042" href="$renderer__capability_8cpp.html" title="Implementation of the RendererCapability class." alt="" coords="2811,174,3022,218"/>
+<area shape="poly" id="edge72_Node000041_Node000042" title=" " alt="" coords="2903,138,2913,175,2908,172,2900,143"/>
+<area shape="poly" id="edge74_Node000041_Node000043" title=" " alt="" coords="2964,129,3078,173,3073,173,2963,134"/>
+<area shape="poly" id="edge75_Node000043_Node000012" title=" " alt="" coords="3090,226,3035,268,2917,386,2842,459,2794,499,2732,517,2653,529,2563,535,2466,538,2277,540,2196,542,2131,547,2085,555,2084,550,2131,542,2196,536,2277,534,2466,533,2562,530,2652,524,2731,512,2791,494,2839,455,2913,383,3032,264,3085,228"/>
+<area shape="rect" id="Node000044" href="$component__adapter_8cpp.html" title="Draws the components a module describes for a node and turns user input on them into the components&#39; ..." alt="" coords="3046,266,3221,311"/>
+<area shape="poly" id="edge76_Node000043_Node000044" title=" " alt="" coords="3135,232,3136,268,3132,264,3132,236"/>
+<area shape="poly" id="edge78_Node000045_Node000004" title=" " alt="" coords="2380,135,2408,175,2430,221,2437,246,2438,269,2433,292,2420,313,2396,326,2354,337,2232,355,2085,369,1950,377,1950,372,2085,363,2231,350,2353,332,2394,321,2416,309,2428,290,2432,269,2431,246,2425,223,2404,178,2378,140"/>
+<area shape="poly" id="edge80_Node000045_Node000033" title=" " alt="" coords="2322,135,2277,184,2275,179,2317,138"/>
+<area shape="rect" id="Node000046" href="$type__list__capability_8cpp.html" title="Implementation of the type list capability for modules." alt="" coords="2475,174,2686,218"/>
+<area shape="poly" id="edge79_Node000045_Node000046" title=" " alt="" coords="2420,129,2528,173,2523,173,2420,134"/>
+<area shape="poly" id="edge84_Node000047_Node000010" title=" " alt="" coords="2849,495,2844,499,2567,552,2289,592,2103,613,1917,631,1619,655,1619,649,1917,626,2102,608,2288,586,2566,547,2843,494,2844,496"/>
+<area shape="poly" id="edge85_Node000047_Node000012" title=" " alt="" coords="2848,496,2843,499,2736,513,2644,521,2488,526,2331,529,2239,535,2131,547,2085,555,2084,550,2131,542,2239,530,2331,523,2487,521,2644,516,2735,508,2843,494,2843,496"/>
+<area shape="rect" id="Node000048" href="$nebula__file_8cpp.html" title="Savefile and loadfile for Nebula editor." alt="" coords="2861,544,2993,589"/>
+<area shape="poly" id="edge86_Node000047_Node000048" title=" " alt="" coords="2929,510,2929,546,2925,542,2925,514"/>
+</map>

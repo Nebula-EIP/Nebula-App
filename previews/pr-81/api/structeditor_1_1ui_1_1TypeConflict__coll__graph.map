@@ -1,0 +1,5 @@
+<map id="editor::ui::TypeConflict" name="editor::ui::TypeConflict">
+<area shape="rect" id="Node000001" title="A connection whose two ends would no longer have the same type." alt="" coords="15,106,182,134"/>
+<area shape="rect" id="Node000002" href="$structeditor_1_1ui_1_1PinTypeChange.html" title="A pin whose type changes." alt="" coords="5,5,192,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="101,47,101,106,96,105,96,50"/>
+</map>

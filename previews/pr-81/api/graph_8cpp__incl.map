@@ -1,0 +1,47 @@
+<map id="src/core/graph/graph.cpp" name="src/core/graph/graph.cpp">
+<area shape="rect" id="Node000001" title="Implementation of the graph class." alt="" coords="503,5,684,33"/>
+<area shape="rect" id="Node000002" href="$graph_8hpp.html" title="The graph is a collection of nodes connected together." alt="" coords="273,90,360,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="537,35,372,84,364,86,362,81,370,78,542,32"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="384,90,468,117"/>
+<area shape="poly" id="edge17_Node000001_Node000013" title=" " alt="" coords="565,35,467,85,465,80,569,32"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="493,90,543,117"/>
+<area shape="poly" id="edge18_Node000001_Node000014" title=" " alt="" coords="584,32,542,80,539,76,579,35"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="567,90,621,117"/>
+<area shape="poly" id="edge19_Node000001_Node000015" title=" " alt="" coords="595,31,596,75,592,73,592,36"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="646,90,705,117"/>
+<area shape="poly" id="edge20_Node000001_Node000016" title=" " alt="" coords="608,31,654,79,649,78,606,36"/>
+<area shape="rect" id="Node000017" href="$connection__exception_8hpp.html" title="Defines exceptions related to connection operations." alt="" coords="728,81,926,126"/>
+<area shape="poly" id="edge21_Node000001_Node000017" title=" " alt="" coords="631,31,753,75,748,76,631,36"/>
+<area shape="rect" id="Node000020" href="$node__exception_8hpp.html" title="Defines exceptions related to node operations." alt="" coords="950,81,1147,126"/>
+<area shape="poly" id="edge24_Node000001_Node000020" title=" " alt="" coords="670,31,938,80,932,81,670,36"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="354,174,431,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="329,115,373,162,367,162,328,120"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="518,325,641,353"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="348,115,396,139,445,172,482,206,515,244,565,313,560,311,511,247,478,210,442,176,393,143,348,120"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,325,68,353"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="282,119,237,144,186,176,147,210,111,247,57,314,53,311,107,244,143,206,183,172,234,139,286,116"/>
+<area shape="rect" id="Node000006" href="$datatypes_8hpp.html" title="Declares all types commonly used in the core library." alt="" coords="230,249,344,277"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="316,116,295,235,290,233,312,119"/>
+<area shape="rect" id="Node000012" href="$node_8hpp.html" title="Definition of the Node class." alt="" coords="197,174,278,201"/>
+<area shape="poly" id="edge13_Node000002_Node000012" title=" " alt="" coords="306,116,262,165,259,161,302,119"/>
+<area shape="poly" id="edge10_Node000006_Node000004" title=" " alt="" coords="340,275,515,320,509,321,339,280"/>
+<area shape="poly" id="edge12_Node000006_Node000005" title=" " alt="" coords="243,280,83,327,82,321,241,275"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="264,325,310,353"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="289,276,289,311,285,308,285,279"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="334,325,403,353"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="303,275,346,315,340,314,301,280"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="428,325,493,353"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="319,275,419,319,413,319,318,280"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="91,325,150,353"/>
+<area shape="poly" id="edge9_Node000006_Node000010" title=" " alt="" coords="260,277,165,321,163,316,255,278"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="174,325,241,353"/>
+<area shape="poly" id="edge11_Node000006_Node000011" title=" " alt="" coords="275,277,234,317,231,312,270,279"/>
+<area shape="poly" id="edge15_Node000012_Node000005" title=" " alt="" coords="226,201,133,279,73,319,70,314,130,275,221,203"/>
+<area shape="poly" id="edge16_Node000012_Node000006" title=" " alt="" coords="248,199,273,237,267,236,246,204"/>
+<area shape="poly" id="edge14_Node000012_Node000009" title=" " alt="" coords="268,199,312,220,358,247,402,280,439,315,434,314,398,284,355,252,310,225,268,205"/>
+<area shape="rect" id="Node000018" href="$exception_8hpp_source.html" title=" " alt="" coords="847,174,1028,201"/>
+<area shape="poly" id="edge22_Node000017_Node000018" title=" " alt="" coords="857,123,911,165,905,164,856,129"/>
+<area shape="rect" id="Node000019" title=" " alt="" coords="895,249,980,277"/>
+<area shape="poly" id="edge23_Node000018_Node000019" title=" " alt="" coords="940,200,940,235,936,232,936,204"/>
+<area shape="poly" id="edge25_Node000020_Node000018" title=" " alt="" coords="1022,125,969,167,966,162,1017,127"/>
+</map>

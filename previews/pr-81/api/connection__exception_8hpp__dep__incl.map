@@ -1,0 +1,9 @@
+<map id="src/core/exception/graph_exception/connection_exception.hpp" name="src/core/exception/graph_exception/connection_exception.hpp">
+<area shape="rect" id="Node000001" title="Defines exceptions related to connection operations." alt="" coords="101,5,310,67"/>
+<area shape="rect" id="Node000002" href="$graph_8cpp.html" title="Implementation of the graph class." alt="" coords="5,124,187,151"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="159,79,112,125,109,121,163,75"/>
+<area shape="rect" id="Node000003" href="$importer__capability_8hpp.html" title="Defines the IImporterCapability interface for modules." alt="" coords="210,115,422,160"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="251,75,295,114,289,115,250,80"/>
+<area shape="rect" id="Node000004" href="$importer__capability_8cpp.html" title="Implementation of the handler&#45;based importer capability." alt="" coords="210,208,422,252"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="318,173,318,209,314,206,314,177"/>
+</map>
