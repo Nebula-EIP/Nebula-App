@@ -180,6 +180,10 @@ class CValidationCapability final : public core::capa::IValidationCapability {
     [[nodiscard]] std::optional<CValueType> ResolveDataType(
         core::DataType type) const;
 
+    /// Types of the input pins of a node, kVoid for an unknown type.
+    [[nodiscard]] std::vector<CValueType> InputValueTypes(
+        const core::Node &node) const;
+
     [[nodiscard]] std::string ResolveTypeName(core::DataType type) const;
 };
 
