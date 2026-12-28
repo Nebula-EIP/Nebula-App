@@ -1,0 +1,267 @@
+---
+title: Module System
+description: How modules provide capabilities to the editor
+sidebar_position: 2
+---
+
+# Module System
+
+Nebula loads language and feature support through modules. A module is a
+dynamic library that provides a set of capabilities to the editor. The graph
+engine stores graph data; modules explain what node and type identifiers mean
+and provide operations for working with them.
+
+## Loading a module
+
+The editor uses `ModuleLoader` to load module libraries from its module
+directory. A library exports a `CreateModule` factory. The loader opens the
+library, creates the module, calls `IModule::Initialize()` with a core-assigned
+module ID, and verifies that the module provides both mandatory capabilities:
+
+1. **Type list** — declares the data types used by the module.
+2. **Node list** — declares the nodes and their configurations.
+
+Optional capabilities may be absent. Code that requests one must handle the
+module not providing it.
+
+```mermaid
+flowchart TD
+    Start([Editor loads module]) --> Open[ModuleLoader opens dynamic library]
+    Open --> Factory[Resolve and call CreateModule]
+    Factory --> Initialize[Call Initialize with module ID]
+
+    subgraph Construct["Module constructs capabilities"]
+        Initialize --> Types[Create type-list capability]
+        Types --> Nodes[Create node-list capability using type list]
+        Nodes --> Optional[Create optional capabilities, if provided]
+    end
+
+    Optional --> Check{Type list and node list present?}
+    Check -->|No| Reject[Reject module load]
+    Check -->|Yes| RegisterTypes[Core assigns type IDs]
+    RegisterTypes --> RegisterNodes[Core assigns node IDs]
+    RegisterNodes --> BindOptional[Initialize optional capabilities that need IDs]
+    BindOptional --> Ready([Module ready for editor use])
+```
+
+Capability dependencies determine their setup order. In the C module,
+`Initialize()` creates the type list first, then creates the node list with a
+pointer to that type list, and then creates optional capabilities. After the
+capabilities exist, the editor/core registers their IDs in this order:
+
+1. **Types first.** The core asks the type list to register its types and
+   assigns each one an ID.
+2. **Nodes second.** The core asks the node list to register its node types.
+   The node list can now resolve its pin and property types through the
+   registered type list.
+3. **Optional setup last.** Once both mandatory capability ID sets are
+   available, optional capabilities that need them can be initialized with
+   those IDs. There is no guaranteed ordering among optional capabilities.
+
+The `ModuleLoader` handles dynamic-library and module-instance lifetime; it
+does not stage capability construction itself. Each module creates its
+capabilities in `Initialize()`, and the editor/core performs ID registration
+after loading. For example, the C validation capability receives the registered
+type and node maps before the editor uses it.
+
+## Mandatory capabilities
+
+### Type list
+
+The type-list capability declares a module's data types and maps their names
+to IDs assigned by the core. These IDs are used in graph pins and properties.
+For example, the C module provides `void`, `int`, `float`, `bool`, `char`, and
+`string` through the shared `ITypeListCapability` interface.
+
+### Node list
+
+The node-list capability describes the node types a module provides, including
+their names, descriptions, categories, pins, and default properties. It also
+provides node configurations to the editor. A node list may resolve a node's
+configuration from its current properties, for example when a property's
+selected type changes the data type of a pin.
+
+The C node list keeps a reference to its type-list capability. It uses that
+capability to resolve type names to core-assigned IDs for typed node pins.
+This is why the type list must be constructed and registered first.
+
+The shared interface is `INodeListCapability`. The C module implements it with
+`CNodeListCapability`.
+
+## Optional capabilities
+
+Each optional capability adds behavior for modules that provide it. The editor
+must not assume that every module has every optional capability.
+
+### Validation
+
+Validation checks a graph against module-specific rules before actions such as
+code generation or compilation. It is intended as a fast preflight: checking
+the graph is cheaper than repeatedly launching a compiler or language server,
+but it cannot detect every error. A successful validation is not a guarantee
+that generated code will compile.
+
+For example, the C validator checks supported node kinds and property values,
+pin type compatibility, and required pin connections. It returns structured
+errors that identify affected nodes and pins so the editor can show feedback.
+
+The shared interface is `IValidationCapability`; the C module implements it
+with `CValidationCapability`.
+
+### Exporter
+
+An exporter converts module-owned graph types and node instances into source
+code. Its interface supports an optional module preamble, code for each used
+type, and code for each node. Export operations can return structured errors
+when a type or node cannot be emitted.
+
+The shared interface is `IExporterCapability`. The C module declares a place
+for this capability, but does not currently instantiate a C exporter.
+
+### Importer
+
+An importer converts source text into graph data. The module owns the grammar
+and parser; the core supplies the target graph and routes the import request.
+Failures can report the source offset or the node/connection that could not be
+imported.
+
+The shared interface is `IImporterCapability`. The C module declares a place
+for this capability, but does not currently instantiate a C importer.
+
+### Renderer
+
+A renderer capability describes how a module's nodes should be displayed and
+interacted with. It returns UI component descriptions and interaction
+callbacks; it does not draw the UI itself. The editor's renderer consumes
+those descriptions and applies them to the node view. This is similar to
+HTML/CSS: the module describes presentation, while the editor renders it.
+
+The C module implements `IRendererCapability` and registers component
+providers for its nodes, such as controls for editing node properties. Those
+callbacks report changes to the editor, which then applies the changes to the
+graph.
+
+## Unloading modules
+
+Modules can be unloaded while the application is running. On unload, the
+loader calls the module's `Shutdown()`, destroys the module instance, and then
+closes the library that contains its code. `UnloadAll()` unloads modules in
+reverse module-load order.
+
+Within a module, capabilities should be released in reverse dependency order:
+optional capabilities first, then the node list, and finally the type list.
+This ensures a dependent capability is not left referring to an object that
+has already been destroyed.
+
+The graph itself stores node and connection data without owning module
+instances. Unloading a module therefore does not automatically erase its
+nodes, but the editor can no longer resolve that module's node definitions or
+custom renderer. Module-specific graph content may consequently be unavailable
+for normal display or editing until the module is loaded again.
+
+## ModuleLoader reference
+
+`ModuleLoader` owns each module instance and the dynamic library that contains
+it. It is independent of the editor and does not depend on a particular
+language module. Its responsibilities are library loading, module lifecycle,
+capability lookup, and ownership.
+
+### Loading and IDs
+
+`Load(path)` checks that the path is a regular file and that neither the same
+library nor another module with the same name is already loaded. It then opens
+the library, resolves and calls `CreateModule`, and rejects a null module or an
+empty module name. The loader calls `Initialize()` with a fresh nonzero
+`ModuleId`, then verifies that initialization succeeded, both mandatory
+capabilities are present, and the module reports the ID it received.
+
+IDs are monotonically assigned from 1 and never reused after a successful
+load. If a load fails, the loader shuts down and releases anything created
+during that attempt, leaves its existing loaded modules unchanged, and reuses
+the rejected ID on the next attempt.
+
+`Load()` is the only loader operation that reports failure by throwing. Its
+exceptions derive from `ModuleException`:
+
+| Failure | Exception |
+| --- | --- |
+| Empty path, missing file, or path is not a regular file | `ModuleFileNotFoundException` |
+| Operating system cannot open the library | `ModuleLoadFailedException` |
+| Library does not export `CreateModule` | `ModuleSymbolNotFoundException` |
+| Factory returns null, module name is empty, ID is wrong, or a mandatory capability is missing | `InvalidModuleException` |
+| Same library or module name is already loaded | `ModuleAlreadyLoadedException` |
+| `Initialize()` returns false | `ModuleInitializationException` |
+| Module ID space is exhausted | `ModuleException` |
+
+Error messages identify the module path when applicable, and include the
+operating-system error when one is available. See The [module exception
+catalogue](./exceptions/module_exception.mdx) for the exception definitions.
+
+### Looking up modules and capabilities
+
+Modules can be looked up by their assigned ID or name:
+
+```cpp
+core::IModule *by_id = loader.Module(id);
+core::IModule *by_name = loader.Module("MyModule");
+```
+
+`Modules()` returns all loaded module pointers in load order. To collect one
+capability type across loaded modules, use `Capabilities<T>()`:
+
+```cpp
+for (const core::capa::ITypeListCapability *types :
+     loader.Capabilities<core::capa::ITypeListCapability>()) {
+    // Use the type list from each module that provides one.
+}
+```
+
+Modules without the requested optional capability are skipped. The mandatory
+type and node lists are also resolved through their dedicated `Types()` and
+`Nodes()` accessors, so modules do not need to register them a second time in
+their generic capability lookup.
+
+For non-loading operations, missing modules return `nullptr`, unsuccessful
+unloads return `false`, and list operations return views (which may be empty).
+The loader is not thread-safe; callers must serialize concurrent access.
+
+### Ownership and view lifetimes
+
+- Pointers returned by `Module()` are non-owning and remain valid only until
+  their module is unloaded or the loader is destroyed. Never delete them.
+- `Modules()` and `Capabilities<T>()` return non-owning views. They are
+  invalidated by any `Load()`, `Unload()`, or `UnloadAll()` call. A capability
+  view is also invalidated by the next `Capabilities<T>()` call for that same
+  type. Copy values needed beyond those operations.
+- The loader is neither copyable nor movable because moving it would
+  invalidate views it has returned.
+
+### Implementing a loadable module
+
+A module library exports a factory with C linkage and the platform export
+macro:
+
+```cpp
+#include "modules/create_module.hpp"
+
+extern "C" NEBULA_MODULE_EXPORT core::IModule *CreateModule() {
+    return new MyModule();
+}
+```
+
+An implementation must return a non-empty, unique name, retain the ID passed
+to `Initialize()` and return it from `Id()`, and provide both mandatory
+capabilities. It should release capabilities in reverse dependency order from
+`Shutdown()`. The loader calls `Shutdown()` only after successful
+initialization, then destroys the module instance, and only then closes the
+library. The module must be built against a compatible C++ runtime because
+the core destroys its instance through the `IModule` virtual destructor.
+
+### Tests
+
+The loader tests cover successful and rejected loads, lookup behavior,
+capability discovery, and unload cleanup. Run them with:
+
+```sh
+ctest --test-dir build -R ModuleLoaderTest --output-on-failure
+```
