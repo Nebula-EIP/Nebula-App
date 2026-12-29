@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "graph/datatypes.hpp"
+#include "i18n/translator.hpp"
 #include "modules/loader.hpp"
 #include "node_catalog/node_catalog.hpp"
 #include "top_bar.hpp"

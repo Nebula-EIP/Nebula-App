@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "graph/node.hpp"
+#include "i18n/translator.hpp"
 #include "render/camera.hpp"
 #include "utils/raylib_wrapper.hpp"
 

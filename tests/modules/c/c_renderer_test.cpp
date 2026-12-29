@@ -265,16 +265,12 @@ TEST(CRendererTest, FunctionNameIsAnIdentifier) {
 TEST(CValidationTest, IdentifiersFollowTheCRules) {
     EXPECT_TRUE(ValidateIdentifier("count").empty());
     EXPECT_TRUE(ValidateIdentifier("_total2").empty());
-    EXPECT_EQ(ValidateIdentifier(""), "Le nom ne peut pas être vide.");
-    EXPECT_EQ(ValidateIdentifier("2x"),
-              "Le nom ne peut pas commencer par un chiffre.");
-    EXPECT_EQ(ValidateIdentifier("my-var"),
-              "Caractère « - » interdit : utilisez des lettres, des chiffres "
-              "et _.");
-    EXPECT_EQ(ValidateIdentifier("int"), "« int » est un mot réservé du C++.");
-    EXPECT_EQ(ValidateIdentifier("class"),
-              "« class » est un mot réservé du C++.");
-    EXPECT_FALSE(ValidateIdentifier("é").empty());
+    EXPECT_EQ(ValidateIdentifier(""), "c.name.empty");
+    EXPECT_EQ(ValidateIdentifier("2x"), "c.name.starts_with_digit");
+    EXPECT_EQ(ValidateIdentifier("my-var"), "c.name.forbidden_char|-");
+    EXPECT_EQ(ValidateIdentifier("int"), "c.name.reserved|int");
+    EXPECT_EQ(ValidateIdentifier("class"), "c.name.reserved|class");
+    EXPECT_EQ(ValidateIdentifier("é"), "c.name.non_ascii");
 }
 
 TEST(CValidationTest, CharactersAndStrings) {

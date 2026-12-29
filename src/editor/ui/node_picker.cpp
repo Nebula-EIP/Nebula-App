@@ -37,8 +37,8 @@ constexpr float kChevronSize = 8.0F;
 constexpr float kMarkerWidth = 3.0F;
 constexpr float kMarkerHeight = 14.0F;
 constexpr float kMarkerGap = 8.0F;
-constexpr const char *kPlaceholder = "Rechercher...";
-constexpr const char *kNoResult = "Aucun node";
+constexpr const char *kPlaceholderKey = "picker.search";
+constexpr const char *kNoResultKey = "picker.no_result";
 constexpr char kCategorySeparator = '/';
 constexpr int kFirstPrintable = 32;
 constexpr int kLastPrintable = 126;
@@ -73,6 +73,15 @@ std::vector<std::string> SplitCategory(std::string_view category) {
     }
     return parts;
 }
+
+// anonymous namespace
+std::string FolderLabel(const std::string &name, std::size_t depth) {
+    return i18n::TrName(depth == 0 ? "module" : "category", name);
+}
+std::string NodeLabel(const std::string &name) {
+    return i18n::TrName("node", name);
+}
+
 }  // namespace
 
 std::vector<NodePickerEntry> EntriesFromCatalog(
@@ -152,7 +161,8 @@ void NodePicker::BuildTree() {
 
 void NodePicker::AddFolderRows(std::size_t folder, std::size_t depth) {
     const bool kExpanded = IsExpanded(folders_[folder].path_);
-    rows_.push_back({RowKind::kFolder, folders_[folder].name_, depth, 0,
+    rows_.push_back({RowKind::kFolder,
+                     FolderLabel(folders_[folder].name_, depth), depth, 0,
                      folders_[folder].path_, kExpanded});
     if (!kExpanded) {
         return;
@@ -162,8 +172,11 @@ void NodePicker::AddFolderRows(std::size_t folder, std::size_t depth) {
         AddFolderRows(kChild, depth + 1);
     }
     for (const std::size_t kEntry : folders_[folder].entries_) {
-        rows_.push_back(
-            {RowKind::kEntry, entries_[kEntry].name_, depth + 1, kEntry, {}});
+        rows_.push_back({RowKind::kEntry,
+                         NodeLabel(entries_[kEntry].name_),
+                         depth + 1,
+                         kEntry,
+                         {}});
     }
 }
 
@@ -173,7 +186,8 @@ void NodePicker::AddSearchRows() {
     // in connection mode), or npos.
     const auto kFind = [&](const NodePickerEntry &entry) {
         if (entry.search_names_.empty()) {
-            return Lower(entry.name_).find(kNeedle);
+            return std::min(Lower(entry.name_).find(kNeedle),
+                            Lower(NodeLabel(entry.name_)).find(kNeedle));
         }
         std::size_t found = std::string::npos;
         for (const std::string &name : entry.search_names_) {
@@ -188,8 +202,11 @@ void NodePicker::AddSearchRows() {
             if (kFound == std::string::npos || (kFound == 0) != kPrefixPass) {
                 continue;
             }
-            rows_.push_back(
-                {RowKind::kEntry, entries_[index].name_, 0, index, {}});
+            rows_.push_back({RowKind::kEntry,
+                             NodeLabel(entries_[index].name_),
+                             0,
+                             index,
+                             {}});
         }
     }
 }
@@ -221,7 +238,7 @@ void NodePicker::RebuildRows() {
         }
     }
     if (rows_.empty()) {
-        rows_.push_back({RowKind::kEmpty, kNoResult, 0, 0, {}});
+        rows_.push_back({RowKind::kEmpty, i18n::Tr(kNoResultKey), 0, 0, {}});
     }
 
     selected_.reset();
@@ -265,6 +282,7 @@ void NodePicker::OpenForConnection(std::vector<NodePickerEntry> entries,
 
 void NodePicker::OpenAt(utils::WrappedVector2 position, float screen_width,
                         float screen_height) {
+    width_ = ComputeWidth();
     on_pick_ = nullptr;
     on_pick_entry_ = nullptr;
     query_.clear();
@@ -315,24 +333,27 @@ float NodePicker::TextX(std::size_t depth) const {
 }
 
 float NodePicker::ComputeWidth() const {
-    float width = std::max(style_.min_dropdown_width_,
-                           measurer_(kPlaceholder, style_.font_size_) +
-                               2.0F * (style_.item_padding_ + kSearchMargin));
+    float width =
+        std::max(style_.min_dropdown_width_,
+                 measurer_(i18n::Tr(kPlaceholderKey), style_.font_size_) +
+                     2.0F * (style_.item_padding_ + kSearchMargin));
     // Every folder and node at its deepest position, all folders open.
     const auto kVisit = [&](const auto &self, std::size_t folder,
                             std::size_t depth) -> void {
         width = std::max(
             width, TextX(depth) +
-                       measurer_(folders_[folder].name_, style_.font_size_) +
+                       measurer_(FolderLabel(folders_[folder].name_, depth),
+                                 style_.font_size_) +
                        style_.item_padding_);
         for (const std::size_t kChild : folders_[folder].folders_) {
             self(self, kChild, depth + 1);
         }
         for (const std::size_t kEntry : folders_[folder].entries_) {
-            width = std::max(width, TextX(depth + 1) +
-                                        measurer_(entries_[kEntry].name_,
-                                                  style_.font_size_) +
-                                        style_.item_padding_);
+            width =
+                std::max(width, TextX(depth + 1) +
+                                    measurer_(NodeLabel(entries_[kEntry].name_),
+                                              style_.font_size_) +
+                                    style_.item_padding_);
         }
     };
     for (const std::size_t kRoot : roots_) {
@@ -636,8 +657,8 @@ void NodePicker::Draw() const {
     const float kTextY = kSearch.y_ + (kSearch.height_ - kFont) / 2.0F;
     const float kTextX = kSearch.x_ + style_.item_padding_ / 2.0F;
     if (query_.empty()) {
-        utils::DrawTextExWrapped(kPlaceholder, kTextX, kTextY,
-                                 style_.font_size_, kSpacing,
+        utils::DrawTextExWrapped(i18n::Tr(kPlaceholderKey).c_str(), kTextX,
+                                 kTextY, style_.font_size_, kSpacing,
                                  colors.placeholder_);
     } else {
         utils::DrawTextExWrapped(query_.c_str(), kTextX, kTextY,
