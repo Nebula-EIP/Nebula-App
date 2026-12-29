@@ -73,6 +73,15 @@ std::vector<std::string> SplitCategory(std::string_view category) {
     }
     return parts;
 }
+
+// anonymous namespace
+std::string FolderLabel(const std::string &name, std::size_t depth) {
+    return i18n::TrName(depth == 0 ? "module" : "category", name);
+}
+std::string NodeLabel(const std::string &name) {
+    return i18n::TrName("node", name);
+}
+
 }  // namespace
 
 std::vector<NodePickerEntry> EntriesFromCatalog(
@@ -152,7 +161,8 @@ void NodePicker::BuildTree() {
 
 void NodePicker::AddFolderRows(std::size_t folder, std::size_t depth) {
     const bool kExpanded = IsExpanded(folders_[folder].path_);
-    rows_.push_back({RowKind::kFolder, folders_[folder].name_, depth, 0,
+    rows_.push_back({RowKind::kFolder,
+                     FolderLabel(folders_[folder].name_, depth), depth, 0,
                      folders_[folder].path_, kExpanded});
     if (!kExpanded) {
         return;
@@ -162,8 +172,11 @@ void NodePicker::AddFolderRows(std::size_t folder, std::size_t depth) {
         AddFolderRows(kChild, depth + 1);
     }
     for (const std::size_t kEntry : folders_[folder].entries_) {
-        rows_.push_back(
-            {RowKind::kEntry, entries_[kEntry].name_, depth + 1, kEntry, {}});
+        rows_.push_back({RowKind::kEntry,
+                         NodeLabel(entries_[kEntry].name_),
+                         depth + 1,
+                         kEntry,
+                         {}});
     }
 }
 
@@ -173,7 +186,8 @@ void NodePicker::AddSearchRows() {
     // in connection mode), or npos.
     const auto kFind = [&](const NodePickerEntry &entry) {
         if (entry.search_names_.empty()) {
-            return Lower(entry.name_).find(kNeedle);
+            return std::min(Lower(entry.name_).find(kNeedle),
+                            Lower(NodeLabel(entry.name_)).find(kNeedle));
         }
         std::size_t found = std::string::npos;
         for (const std::string &name : entry.search_names_) {
@@ -188,8 +202,11 @@ void NodePicker::AddSearchRows() {
             if (kFound == std::string::npos || (kFound == 0) != kPrefixPass) {
                 continue;
             }
-            rows_.push_back(
-                {RowKind::kEntry, entries_[index].name_, 0, index, {}});
+            rows_.push_back({RowKind::kEntry,
+                             NodeLabel(entries_[index].name_),
+                             0,
+                             index,
+                             {}});
         }
     }
 }
@@ -325,16 +342,18 @@ float NodePicker::ComputeWidth() const {
                             std::size_t depth) -> void {
         width = std::max(
             width, TextX(depth) +
-                       measurer_(folders_[folder].name_, style_.font_size_) +
+                       measurer_(FolderLabel(folders_[folder].name_, depth),
+                                 style_.font_size_) +
                        style_.item_padding_);
         for (const std::size_t kChild : folders_[folder].folders_) {
             self(self, kChild, depth + 1);
         }
         for (const std::size_t kEntry : folders_[folder].entries_) {
-            width = std::max(width, TextX(depth + 1) +
-                                        measurer_(entries_[kEntry].name_,
-                                                  style_.font_size_) +
-                                        style_.item_padding_);
+            width =
+                std::max(width, TextX(depth + 1) +
+                                    measurer_(NodeLabel(entries_[kEntry].name_),
+                                              style_.font_size_) +
+                                    style_.item_padding_);
         }
     };
     for (const std::size_t kRoot : roots_) {

@@ -49,6 +49,7 @@ info:
   graph_valid: "Graph check passed: no errors detected."
 module:
   fallback: "Module {}"
+  C: "C"
 c:
   field:
     name: "Name"
@@ -71,3 +72,22 @@ c:
     ascii: "A char can only hold a printable ASCII character."
   string:
     control: "The text contains a control character."
+category:
+  Flow: "Flow"
+  Loop: "Loop"
+  Functions: "Functions"
+  Data: "Data"
+pin:
+  In: "In"
+  Out: "Out"
+node:
+  Declaration: "Declaration"
+  Literal: "Literal"
+  Binary Expression: "Binary Expression"
+  Conditional: "Conditional"
+  Loop: "Loop"
+  For: "For"
+  Function: "Function"
+  Function Input: "Function Input"
+  Function Output: "Function Output"
+  Print: "Print"

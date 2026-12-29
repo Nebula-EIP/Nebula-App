@@ -85,7 +85,10 @@ NodeView::NodeView(const core::Node &node, std::string title,
 }
 
 float NodeView::TextWidth(const std::string &text) noexcept {
-    return static_cast<float>(text.size()) * 8.0F;
+    const auto kChars = std::count_if(text.begin(), text.end(), [](char c) {
+        return (static_cast<unsigned char>(c) & 0xC0U) != 0x80U;
+    });
+    return static_cast<float>(kChars) * 8.0F;
 }
 
 void NodeView::RebuildLayout(const core::Node &node) {
@@ -101,12 +104,14 @@ void NodeView::RebuildLayout(const core::Node &node) {
 }
 
 void NodeView::Layout() {
-    float content_width = TextWidth(title_);
+    float content_width = TextWidth(i18n::TrName("node", title_));
     for (const auto &port : inputs_) {
-        content_width = std::max(content_width, TextWidth(port.name_));
+        content_width =
+            std::max(content_width, TextWidth(i18n::TrName("pin", port.name_)));
     }
     for (const auto &port : outputs_) {
-        content_width = std::max(content_width, TextWidth(port.name_));
+        content_width =
+            std::max(content_width, TextWidth(i18n::TrName("pin", port.name_)));
     }
     content_width = std::max(content_width, content_size_.x_);
 
@@ -230,8 +235,10 @@ void NodeView::Draw(const render::Camera &camera,
             kAccentThickness / 2.0F, kAccent);
     }
 
+    // Draw()
+    const std::string kTitle = i18n::TrName("node", title_);
     utils::DrawTextExWrapped(
-        title_.c_str(), bounds_.x_ + kHorizontalPadding,
+        kTitle.c_str(), bounds_.x_ + kHorizontalPadding,
         bounds_.y_ + (kHeaderHeight - static_cast<float>(kFontSize)) / 2.0F,
         kFontSize, kSpacing, palette::Get().node_.title_);
 
@@ -283,22 +290,23 @@ void NodeView::DrawPort(const PortView &port, bool is_input,
     }
 
     const float kTextY = kCenter.y_ - static_cast<float>(kFontSize) / 2.0F;
+    const std::string kName = i18n::TrName("pin", port.name_);
     if (is_input) {
         // Past the tip of a flow triangle, which reaches into the card.
         const float kTextX = kTypeName == palette::kFlowTypeName
                                  ? kCenter.x_ + kFlowPinShift +
                                        kFlowPinWidth / 2.0F + kFlowPinLabelGap
                                  : kCenter.x_ + kHorizontalPadding;
-        utils::DrawTextExWrapped(port.name_.c_str(), kTextX, kTextY, kFontSize,
+        utils::DrawTextExWrapped(kName.c_str(), kTextX, kTextY, kFontSize,
                                  kSpacing, palette::Get().node_.pin_label_);
         return;
     }
     // Measured with the real font, so that the names end on the same line.
     const float kTextWidth =
-        utils::MeasureTextExWrapped(port.name_.c_str(), kFontSize, kSpacing);
+        utils::MeasureTextExWrapped(kName.c_str(), kFontSize, kSpacing);
     utils::DrawTextExWrapped(
-        port.name_.c_str(), kCenter.x_ - kHorizontalPadding - kTextWidth,
-        kTextY, kFontSize, kSpacing, palette::Get().node_.pin_label_);
+        kName.c_str(), kCenter.x_ - kHorizontalPadding - kTextWidth, kTextY,
+        kFontSize, kSpacing, palette::Get().node_.pin_label_);
 }
 
 std::optional<utils::WrappedVector2> NodeView::GetPinPosition(

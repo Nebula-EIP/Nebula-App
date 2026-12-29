@@ -89,8 +89,14 @@ Application::Application(std::filesystem::path module_path)
       renderer_(kDefaultWidth, kDefaultHeight, "Nebula") {}
 
 int Application::Run() {
-    i18n::Translator::GetInstance().LoadDirectory("locales");
-    i18n::Translator::GetInstance().SetLanguage("en");
+    auto &translator = i18n::Translator::GetInstance();
+    if (translator.LoadNextToExecutable() == 0) {
+        utils::Logger::GetInstance().Log(
+            utils::LogLevel::kError, std::source_location::current(),
+            "No language found in {}",
+            (i18n::Translator::ExecutableDirectory() / "locales").string());
+    }
+    translator.SetLanguage("en");
 
     DrawInitialFrame();
 
@@ -244,125 +250,6 @@ void Application::LoadModules() {
     });
 }
 
-// void Application::BuildMenus() {
-//     // Register actions
-//     actions::ActionManager &am = action_manager_;
-//
-//     am.RegisterAction({"view.recenter",
-//                        "Recenter",
-//                        {utils::WrappedKey::kNone, false, false, false},
-//                        [this] { RecenterView(); }});
-//
-//     am.RegisterAction({"view.reset_zoom",
-//                        "Zoom 100 %",
-//                        {utils::WrappedKey::kNone, false, false, false},
-//                        [this] { ResetZoom(); }});
-//
-//     am.RegisterAction({"node.add_menu",
-//                        "Add Node",
-//                        {utils::WrappedKey::kA, false, true, false},  //
-//                        Shift+A [this] {
-//                            // Nodes appear where the menu was opened, not
-//                            // where the entry is clicked.
-//                            OpenNodePicker(
-//                                cursor_position_,
-//                                camera_.ScreenToWorld(cursor_position_));
-//                        }});
-//
-//     am.RegisterAction({"graph.validate",
-//                        "Check Graph",
-//                        {utils::WrappedKey::kNone, false, false, false},
-//                        [this] { (void)ValidateGraph(); }});
-//
-//     am.RegisterAction({"file.new",
-//                        "New",
-//                        {utils::WrappedKey::kN, true, false, false},
-//                        [this] { NewProject(); }});
-//     am.RegisterAction({"file.open",
-//                        "Open...",
-//                        {utils::WrappedKey::kO, true, false, false},
-//                        [this] { OpenProject(); }});
-//     am.RegisterAction({"file.save",
-//                        "Save",
-//                        {utils::WrappedKey::kS, true, false, false},
-//                        [this] { SaveProject(false); }});
-//     am.RegisterAction({"file.save_as",
-//                        "Save as...",
-//                        {utils::WrappedKey::kS, true, true, false},
-//                        [this] { SaveProject(true); }});
-//     // Quit also asks about unsaved changes.
-//     am.RegisterAction({"app.quit",
-//                        "Quit",
-//                        {utils::WrappedKey::kNone, false, false, false},
-//                        [this] {
-//                            if (ConfirmDiscardChanges()) {
-//                                should_quit_ = true;
-//                            }
-//                        }});
-//
-//     // Build top bar
-//     top_bar_.AddMenu("File")
-//         .AddAction(am.GetAction("file.new")->display_name_,
-//                    am.GetAction("file.new")->callback_,
-//                    am.GetAction("file.new")->shortcut_.ToString())
-//         .AddAction(am.GetAction("file.open")->display_name_,
-//                    am.GetAction("file.open")->callback_,
-//                    am.GetAction("file.open")->shortcut_.ToString())
-//         .AddAction(am.GetAction("file.save")->display_name_,
-//                    am.GetAction("file.save")->callback_,
-//                    am.GetAction("file.save")->shortcut_.ToString())
-//         .AddAction(am.GetAction("file.save_as")->display_name_,
-//                    am.GetAction("file.save_as")->callback_,
-//                    am.GetAction("file.save_as")->shortcut_.ToString())
-//         .AddSeparator()
-//         .AddAction(am.GetAction("app.quit")->display_name_,
-//                    am.GetAction("app.quit")->callback_,
-//                    am.GetAction("app.quit")->shortcut_.ToString());
-//
-//     top_bar_.AddMenu("Édition")
-//         .AddAction("Couper (Ctrl+X)", [this] { CutSelection(); })
-//         .AddAction("Copier (Ctrl+C)", [this] { CopySelection(); })
-//         .AddAction("Coller (Ctrl+V)",
-//                    [this] {
-//                        // From the menu the cursor is on the menu: paste in
-//                        // the middle of the view instead.
-//                        PasteClipboard(camera_.ScreenToWorld(CanvasCenter()));
-//                    })
-//         .AddSeparator()
-//         .AddAction("Dupliquer (Ctrl+D)", [this] { DuplicateSelection(); })
-//         .AddAction("Supprimer (Suppr)", [this] { DeleteSelection(); });
-//
-//     top_bar_.AddMenu("Affichage")
-//         .AddAction(am.GetAction("view.recenter")->display_name_,
-//                    am.GetAction("view.recenter")->callback_,
-//                    am.GetAction("view.recenter")->shortcut_.ToString())
-//         .AddAction(am.GetAction("view.reset_zoom")->display_name_,
-//                    am.GetAction("view.reset_zoom")->callback_,
-//                    am.GetAction("view.reset_zoom")->shortcut_.ToString());
-//
-//     // Opened from the bar, the picker hangs under the menu title and the
-//     // nodes appear in the middle of the view: the cursor is on the bar.
-//     const std::size_t kNodeMenu = top_bar_.Menus().size();
-//     top_bar_.AddMenu("Node")
-//         .AddAction(
-//             am.GetAction("node.add_menu")->display_name_,
-//             [this, kNodeMenu] {
-//                 const utils::WrappedRectangle kTitle =
-//                     top_bar_.TitleRect(kNodeMenu);
-//                 const utils::WrappedVector2 kCenter =
-//                     camera_.ScreenToWorld(CanvasCenter());
-//                 OpenNodePicker(
-//                     {kTitle.x_, top_bar_.Height()},
-//                     FreeSpawnPosition({kCenter.x_ - kNodeHalfWidth,
-//                                        kCenter.y_ - kNodeHalfHeight}));
-//             },
-//             am.GetAction("node.add_menu")->shortcut_.ToString())
-//         .AddSeparator()
-//         .AddAction(am.GetAction("graph.validate")->display_name_,
-//                    am.GetAction("graph.validate")->callback_,
-//                    am.GetAction("graph.validate")->shortcut_.ToString());
-// }
-
 void Application::RecenterView() {
     utils::WrappedVector2 center{0.0F, 0.0F};
 
@@ -486,8 +373,12 @@ void Application::ProcessInput() {
     if (!pending_language_.empty()) {
         if (i18n::Translator::GetInstance().SetLanguage(pending_language_)) {
             BuildTopBar();
-            // Node picker entries / node titles use names too: refresh them
-            // here if you want them translated (see below).
+            // Node widths depend on the translated titles and pin names.
+            for (const auto &[id, view] : renderer_.node_canvas_.Views()) {
+                if (const core::Node *node = graph_.GetNode(id)) {
+                    view->Refresh(*node);
+                }
+            }
         }
         pending_language_.clear();
     }
@@ -1275,8 +1166,7 @@ void Application::OpenProject() {
         }
     }
     if (skipped > 0) {
-        ShowError(std::to_string(skipped) +
-                  i18n::Tr("error.connections_skipped", skipped));
+        ShowError(i18n::Tr("error.connections_skipped", skipped));
     }
 
     renderer_.node_canvas_.SetSelection({});

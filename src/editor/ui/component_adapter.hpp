@@ -278,6 +278,7 @@ class ComponentAdapter final {
         std::size_t scroll_ = 0;   ///< First character drawn
         bool dragging_ = false;    ///< The mouse is selecting text
         double caret_time_ = 0.0;  ///< Last caret move, restarts the blink
+        bool invalid_ = false;     ///< The validator rejected the text
     };
 
     struct OpenList {

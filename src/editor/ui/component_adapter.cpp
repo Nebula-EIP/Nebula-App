@@ -236,12 +236,45 @@ const std::string *LabelOf(const Component &component) {
  * A text that is not a known key is displayed as it is.
  */
 std::string Localize(const std::string &text) {
+    if (text.empty()) return {};
     const auto kBar = text.find('|');
-    if (kBar == std::string::npos) {
-        return i18n::Tr(text);
+    std::string result = (kBar == std::string::npos || kBar == 0)
+                             ? i18n::Tr(text)
+                             : i18n::Tr(std::string_view(text).substr(0, kBar),
+                                        text.substr(kBar + 1));
+    return result.empty() ? text : result;
+}
+
+enum class NumberProblem {
+    kNone,
+    kEmpty,
+    kNotANumber,
+    kNotInteger,
+    kOutOfRange
+};
+
+NumberProblem CheckNumber(const std::string &text, const NumberField &field,
+                          double *value) {
+    std::string normalized;
+    for (const char kCharacter : text) {
+        if (kCharacter != ' ') {
+            normalized.push_back(kCharacter == ',' ? '.' : kCharacter);
+        }
     }
-    return i18n::Tr(std::string_view(text).substr(0, kBar),
-                    text.substr(kBar + 1));
+    if (normalized.empty()) return NumberProblem::kEmpty;
+    char *end = nullptr;
+    const double kParsed = std::strtod(normalized.c_str(), &end);
+    if (end == normalized.c_str() || *end != '\0' || !std::isfinite(kParsed)) {
+        return NumberProblem::kNotANumber;
+    }
+    if (field.is_integer_ && kParsed != std::floor(kParsed)) {
+        return NumberProblem::kNotInteger;
+    }
+    if (kParsed < field.min_ || kParsed > field.max_) {
+        return NumberProblem::kOutOfRange;
+    }
+    if (value != nullptr) *value = kParsed;
+    return NumberProblem::kNone;
 }
 
 float LabelColumn(const ComponentList &components) {
@@ -448,30 +481,19 @@ std::string ComponentAdapter::FormatNumber(double value, bool integer) {
 std::string ComponentAdapter::ValidateNumber(const std::string &text,
                                              const NumberField &field,
                                              double *value) {
-    std::string normalized;
-    for (const char kCharacter : text) {
-        if (kCharacter != ' ') {
-            normalized.push_back(kCharacter == ',' ? '.' : kCharacter);
-        }
-    }
-    if (normalized.empty()) {
-        return i18n::Tr("field.enter_number");
-    }
-    char *end = nullptr;
-    const double kParsed = std::strtod(normalized.c_str(), &end);
-    if (end == normalized.c_str() || *end != '\0' || !std::isfinite(kParsed)) {
-        return i18n::Tr("field.not_a_number", text);
-    }
-    if (field.is_integer_ && kParsed != std::floor(kParsed)) {
-        return i18n::Tr("field.must_be_integer");
-    }
-    if (kParsed < field.min_ || kParsed > field.max_) {
-        return i18n::Tr("field.out_of_range",
-                        FormatNumber(field.min_, field.is_integer_),
-                        FormatNumber(field.max_, field.is_integer_));
-    }
-    if (value != nullptr) {
-        *value = kParsed;
+    switch (CheckNumber(text, field, value)) {
+        case NumberProblem::kNone:
+            return {};
+        case NumberProblem::kEmpty:
+            return i18n::Tr("field.enter_number");
+        case NumberProblem::kNotANumber:
+            return i18n::Tr("field.not_a_number", text);
+        case NumberProblem::kNotInteger:
+            return i18n::Tr("field.must_be_integer");
+        case NumberProblem::kOutOfRange:
+            return i18n::Tr("field.out_of_range",
+                            FormatNumber(field.min_, field.is_integer_),
+                            FormatNumber(field.max_, field.is_integer_));
     }
     return {};
 }
@@ -553,13 +575,19 @@ void ComponentAdapter::StartEdit(core::NodeId node_id,
 void ComponentAdapter::UpdateEditError(const Component &component) {
     if (!edit_) return;
     edit_->error_.clear();
+    edit_->invalid_ = false;
     if (const auto *field = std::get_if<TextField>(&component)) {
         if (field->validate_) {
-            // The message may come from a module: "key" or "key|argument".
-            edit_->error_ = Localize(field->validate_(edit_->text_));
+            const std::string kRaw = field->validate_(edit_->text_);
+            edit_->invalid_ = !kRaw.empty();
+            if (edit_->invalid_) edit_->error_ = Localize(kRaw);
         }
     } else if (const auto *number = std::get_if<NumberField>(&component)) {
-        edit_->error_ = ValidateNumber(edit_->text_, *number, nullptr);
+        edit_->invalid_ =
+            CheckNumber(edit_->text_, *number, nullptr) != NumberProblem::kNone;
+        if (edit_->invalid_) {
+            edit_->error_ = ValidateNumber(edit_->text_, *number, nullptr);
+        }
     }
 }
 
@@ -572,7 +600,7 @@ void ComponentAdapter::FinishEdit(const ComponentList &components, bool apply) {
 
     const auto kIndex = IndexOfId(components, kEdit.component_id_);
     if (!kIndex) return;
-    if (!kEdit.error_.empty()) {
+    if (kEdit.invalid_) {
         messages_.push_back(i18n::Tr("field.edit_cancelled", kEdit.error_));
         return;
     }
@@ -583,7 +611,7 @@ void ComponentAdapter::FinishEdit(const ComponentList &components, bool apply) {
         }
     } else if (const auto *number = std::get_if<NumberField>(&component)) {
         double value = number->value_;
-        if (ValidateNumber(kEdit.text_, *number, &value).empty() &&
+        if (CheckNumber(kEdit.text_, *number, &value) == NumberProblem::kNone &&
             value != number->value_ && number->on_change_) {
             number->on_change_(value);
         }
@@ -674,7 +702,7 @@ bool ComponentAdapter::HandleEditInput(const ComponentList &components,
     }
     if (input.escape_) {
         FinishEdit(components, false);
-    } else if (input.enter_ && edit_->error_.empty()) {
+    } else if (input.enter_ && !edit_->invalid_) {
         FinishEdit(components, true);
     }
     return selecting;
@@ -1142,8 +1170,8 @@ void ComponentAdapter::DrawRow(const ComponentList &components,
                 if (kEditing || kListOpen) {
                     utils::DrawRectangleRoundedLinesWrapped(
                         kControl, kBoxRadius, 1.0F,
-                        kEditing && !edit_->error_.empty() ? colors.error_
-                                                           : colors.accent_);
+                        kEditing && edit_->invalid_ ? colors.error_
+                                                    : colors.accent_);
                 }
             }
         },
@@ -1154,7 +1182,7 @@ void ComponentAdapter::DrawOverlay(core::NodeId node_id,
                                    const ComponentList &components,
                                    WrappedRectangle bounds) const {
     const palette::Palette::Field &colors = palette::Get().field_;
-    if (edit_ && edit_->node_id_ == node_id && !edit_->error_.empty()) {
+    if (edit_ && edit_->node_id_ == node_id && edit_->invalid_) {
         if (const auto kIndex = IndexOfId(components, edit_->component_id_)) {
             const WrappedRectangle kRow = RowBounds(bounds, *kIndex);
             const WrappedRectangle kBubble{

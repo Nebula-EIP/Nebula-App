@@ -6,12 +6,12 @@
  * translating keys into localized strings.
  *
  * @author Created by NathanBezard
- * @date Created on 28-11-2026
+ * @date Created on 29-12-2026
  */
 
 #pragma once
 
-#include <exception>
+#include <cstddef>
 #include <filesystem>
 #include <format>
 #include <string>
@@ -30,9 +30,15 @@ class Translator {
    public:
     static Translator &GetInstance();
 
+    // Folder containing the running executable (empty if it cannot be found).
+    static std::filesystem::path ExecutableDirectory();
+
     // Reads every *.yaml / *.yml of the folder. Returns the number of
     // languages found.
     std::size_t LoadDirectory(const std::filesystem::path &folder);
+
+    // Loads "<executable folder>/<folder>", whatever the working directory.
+    std::size_t LoadNextToExecutable(const std::string &folder = "locales");
 
     // False if the language does not exist (the current one is kept).
     bool SetLanguage(const std::string &code);
@@ -52,6 +58,11 @@ class Translator {
         }
     }
 
+    // The translation if there is one, otherwise `default_text` (never the
+    // key). For names that come from modules.
+    std::string TranslateOr(std::string_view key,
+                            std::string_view default_text) const;
+
    private:
     using Table = std::unordered_map<std::string, std::string>;
 
@@ -69,6 +80,13 @@ class Translator {
 template <typename... Args>
 std::string Tr(std::string_view key, const Args &...args) {
     return Translator::GetInstance().Translate(key, args...);
+}
+
+// Names coming from modules (nodes, categories, pins...): key
+// "<scope>.<name>", and the name itself when there is no translation.
+inline std::string TrName(std::string_view scope, const std::string &name) {
+    return Translator::GetInstance().TranslateOr(
+        std::string(scope) + "." + name, name);
 }
 
 }  // namespace i18n

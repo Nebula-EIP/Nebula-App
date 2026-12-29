@@ -49,6 +49,7 @@ info:
   graph_valid: "Vérification réussie : aucune erreur détectée."
 module:
   fallback: "Module {}"
+  C: "C"
 c:
   field:
     name: "Nom"
@@ -71,3 +72,22 @@ c:
     ascii: "Un char ne peut contenir qu'un caractère ASCII imprimable."
   string:
     control: "Le texte contient un caractère de contrôle."
+category:
+  Flow: "Flux"
+  Loop: "Boucle"
+  Functions: "Fonctions"
+  Data: "Données"
+pin:
+  In: "Entrée"
+  Out: "Sortie"
+node:
+  Declaration: "Déclaration"
+  Literal: "Littéral"
+  Binary Expression: "Expression binaire"
+  Conditional: "Condition"
+  Loop: "Boucle"
+  For: "Pour"
+  Function: "Fonction"
+  Function Input: "Entrée de fonction"
+  Function Output: "Sortie de fonction"
+  Print: "Afficher"
