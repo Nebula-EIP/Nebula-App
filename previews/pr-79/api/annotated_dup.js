@@ -15,6 +15,7 @@ var annotated_dup =
         [ "NodeMetadata", "structcore_1_1capa_1_1NodeMetadata.html", "structcore_1_1capa_1_1NodeMetadata" ],
         [ "NodeConfiguration", "structcore_1_1capa_1_1NodeConfiguration.html", "structcore_1_1capa_1_1NodeConfiguration" ],
         [ "INodeListCapability", "classcore_1_1capa_1_1INodeListCapability.html", "classcore_1_1capa_1_1INodeListCapability" ],
+        [ "IPinTypeNodeConfiguration", "classcore_1_1capa_1_1IPinTypeNodeConfiguration.html", "classcore_1_1capa_1_1IPinTypeNodeConfiguration" ],
         [ "NodeListCapability", "classcore_1_1capa_1_1NodeListCapability.html", "classcore_1_1capa_1_1NodeListCapability" ],
         [ "ComponentBase", "structcore_1_1capa_1_1ComponentBase.html", "structcore_1_1capa_1_1ComponentBase" ],
         [ "Label", "structcore_1_1capa_1_1Label.html", "structcore_1_1capa_1_1Label" ],

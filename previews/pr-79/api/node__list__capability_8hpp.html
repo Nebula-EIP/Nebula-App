@@ -96,6 +96,7 @@ $(function(){initNavTree('node__list__capability_8hpp.html','',''); });
 <p>Defines the capability for a module to provide custom nodes.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;list&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;string_view&gt;</code><br />
 <code>#include &lt;unordered_map&gt;</code><br />
@@ -107,32 +108,34 @@ Include dependency graph for node_list_capability.hpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="node__list__capability_8hpp__incl.png" border="0" usemap="#asrc_2core_2modules_2capabilities_2node__list__capability_8hpp" loading="lazy" alt=""/></div>
 <map name="asrc_2core_2modules_2capabilities_2node__list__capability_8hpp" id="asrc_2core_2modules_2capabilities_2node__list__capability_8hpp">
-<area shape="rect" title="Defines the capability for a module to provide custom nodes." alt="" coords="109,5,320,50"/>
-<area shape="rect" title=" " alt="" coords="34,98,75,126"/>
-<area shape="poly" title=" " alt="" coords="171,53,91,95,88,91,173,48"/>
-<area shape="rect" title=" " alt="" coords="5,174,64,201"/>
-<area shape="poly" title=" " alt="" coords="192,52,63,165,59,161,188,49"/>
-<area shape="rect" title=" " alt="" coords="454,98,551,126"/>
-<area shape="poly" title=" " alt="" coords="291,48,445,93,440,94,291,53"/>
-<area shape="rect" title=" " alt="" coords="88,174,211,201"/>
-<area shape="poly" title=" " alt="" coords="208,49,163,161,158,158,203,51"/>
-<area shape="rect" title=" " alt="" coords="235,174,298,201"/>
-<area shape="poly" title=" " alt="" coords="221,48,242,125,256,161,251,159,237,127,217,53"/>
-<area shape="rect" href="datatypes_8hpp.html" title="Declares all types commonly used in the core library." alt="" coords="252,98,431,126"/>
-<area shape="poly" title=" " alt="" coords="248,48,311,89,306,90,247,53"/>
-<area shape="rect" href="icapability_8hpp.html" title="Base interface for all module capabilities." alt="" coords="575,98,702,126"/>
-<area shape="poly" title=" " alt="" coords="321,47,562,94,558,97,320,52"/>
-<area shape="poly" title=" " alt="" coords="279,129,79,176,78,170,278,124"/>
-<area shape="poly" title=" " alt="" coords="309,126,198,170,197,165,304,127"/>
-<area shape="poly" title=" " alt="" coords="330,125,292,165,289,160,325,127"/>
-<area shape="rect" title=" " alt="" coords="596,174,641,201"/>
-<area shape="poly" title=" " alt="" coords="401,124,584,173,578,173,401,129"/>
-<area shape="rect" title=" " alt="" coords="321,174,390,201"/>
-<area shape="poly" title=" " alt="" coords="345,124,353,160,348,157,342,128"/>
-<area shape="rect" title=" " alt="" coords="415,174,480,201"/>
-<area shape="poly" title=" " alt="" coords="361,124,419,165,414,164,359,129"/>
-<area shape="rect" title=" " alt="" coords="505,174,572,201"/>
-<area shape="poly" title=" " alt="" coords="377,124,493,168,487,168,376,129"/>
+<area shape="rect" title="Defines the capability for a module to provide custom nodes." alt="" coords="152,5,364,50"/>
+<area shape="rect" title=" " alt="" coords="5,98,47,126"/>
+<area shape="poly" title=" " alt="" coords="193,53,63,99,60,94,194,48"/>
+<area shape="rect" title=" " alt="" coords="70,98,144,126"/>
+<area shape="poly" title=" " alt="" coords="216,52,146,93,143,88,220,49"/>
+<area shape="rect" title=" " alt="" coords="74,174,132,201"/>
+<area shape="poly" title=" " alt="" coords="240,51,129,164,125,160,235,49"/>
+<area shape="rect" title=" " alt="" coords="523,98,620,126"/>
+<area shape="poly" title=" " alt="" coords="341,48,511,93,506,95,341,53"/>
+<area shape="rect" title=" " alt="" coords="156,174,280,201"/>
+<area shape="poly" title=" " alt="" coords="255,49,227,160,223,157,250,51"/>
+<area shape="rect" title=" " alt="" coords="304,174,366,201"/>
+<area shape="poly" title=" " alt="" coords="270,48,325,160,320,159,267,52"/>
+<area shape="rect" href="datatypes_8hpp.html" title="Declares all types commonly used in the core library." alt="" coords="320,98,500,126"/>
+<area shape="poly" title=" " alt="" coords="299,48,375,90,370,91,298,53"/>
+<area shape="rect" href="icapability_8hpp.html" title="Base interface for all module capabilities." alt="" coords="644,98,771,126"/>
+<area shape="poly" title=" " alt="" coords="364,46,630,95,626,97,364,51"/>
+<area shape="poly" title=" " alt="" coords="348,129,148,176,147,170,346,124"/>
+<area shape="poly" title=" " alt="" coords="378,126,267,170,266,165,373,127"/>
+<area shape="poly" title=" " alt="" coords="399,125,361,165,358,160,394,127"/>
+<area shape="rect" title=" " alt="" coords="665,174,710,201"/>
+<area shape="poly" title=" " alt="" coords="470,124,652,173,647,173,469,129"/>
+<area shape="rect" title=" " alt="" coords="390,174,459,201"/>
+<area shape="poly" title=" " alt="" coords="414,124,421,160,417,157,411,128"/>
+<area shape="rect" title=" " alt="" coords="484,174,549,201"/>
+<area shape="poly" title=" " alt="" coords="430,124,488,165,483,164,428,129"/>
+<area shape="rect" title=" " alt="" coords="574,174,641,201"/>
+<area shape="poly" title=" " alt="" coords="446,124,561,168,556,168,445,129"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -197,6 +200,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configuration data required to build a <a class="el" href="classcore_1_1Node.html" title="Forward def to make it a friend.">Node</a>.  <a href="structcore_1_1capa_1_1NodeConfiguration.html#details">More...</a><br /></td></tr>
 <tr class="memitem:core_3A_3Acapa_3A_3AINodeListCapability" id="r_core_3A_3Acapa_3A_3AINodeListCapability"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcore_1_1capa_1_1INodeListCapability.html">core::capa::INodeListCapability</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Interface for the capability providing custom nodes.  <a href="classcore_1_1capa_1_1INodeListCapability.html#details">More...</a><br /></td></tr>
+<tr class="memitem:core_3A_3Acapa_3A_3AIPinTypeNodeConfiguration" id="r_core_3A_3Acapa_3A_3AIPinTypeNodeConfiguration"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcore_1_1capa_1_1IPinTypeNodeConfiguration.html">core::capa::IPinTypeNodeConfiguration</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional interface for modules whose nodes can adapt to a pin type.  <a href="classcore_1_1capa_1_1IPinTypeNodeConfiguration.html#details">More...</a><br /></td></tr>
 <tr class="memitem:core_3A_3Acapa_3A_3ANodeListCapability" id="r_core_3A_3Acapa_3A_3ANodeListCapability"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classcore_1_1capa_1_1NodeListCapability.html">core::capa::NodeListCapability</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable node list capability backed by registered nodes.  <a href="classcore_1_1capa_1_1NodeListCapability.html#details">More...</a><br /></td></tr>
 </table>

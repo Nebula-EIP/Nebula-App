@@ -97,6 +97,8 @@ $(function(){initNavTree('classi18n_1_1Translator.html','','classi18n_1_1Transla
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a113b664721ece0e82a2d167e37d8eb64" id="r_a113b664721ece0e82a2d167e37d8eb64"><td class="memItemLeft" align="right" valign="top"><a id="a113b664721ece0e82a2d167e37d8eb64" name="a113b664721ece0e82a2d167e37d8eb64"></a>
 std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>LoadDirectory</b> (const std::filesystem::path &amp;folder)</td></tr>
+<tr class="memitem:af10991415879e2d7ca21471afbbef4f2" id="r_af10991415879e2d7ca21471afbbef4f2"><td class="memItemLeft" align="right" valign="top"><a id="af10991415879e2d7ca21471afbbef4f2" name="af10991415879e2d7ca21471afbbef4f2"></a>
+std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>LoadNextToExecutable</b> (const std::string &amp;folder=&quot;locales&quot;)</td></tr>
 <tr class="memitem:adb5ca61f59784ea6efb7ca3b4dea8dd8" id="r_adb5ca61f59784ea6efb7ca3b4dea8dd8"><td class="memItemLeft" align="right" valign="top"><a id="adb5ca61f59784ea6efb7ca3b4dea8dd8" name="adb5ca61f59784ea6efb7ca3b4dea8dd8"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>SetLanguage</b> (const std::string &amp;code)</td></tr>
 <tr class="memitem:afb76543b49369d4d5def16b25b8d72ea" id="r_afb76543b49369d4d5def16b25b8d72ea"><td class="memItemLeft" align="right" valign="top"><a id="afb76543b49369d4d5def16b25b8d72ea" name="afb76543b49369d4d5def16b25b8d72ea"></a>
@@ -108,11 +110,15 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>Translate</b> 
 <tr class="memitem:ad4d4898fef4041103b8e211964952fb5" id="r_ad4d4898fef4041103b8e211964952fb5"><td class="memTemplParams" colspan="2"><a id="ad4d4898fef4041103b8e211964952fb5" name="ad4d4898fef4041103b8e211964952fb5"></a>
 template&lt;typename... Args&gt; </td></tr>
 <tr class="memitem:ad4d4898fef4041103b8e211964952fb5 template"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><b>Translate</b> (std::string_view key, const Args &amp;...args) const</td></tr>
+<tr class="memitem:a6b8daa42eddea50fc43dfb18cd3fff5f" id="r_a6b8daa42eddea50fc43dfb18cd3fff5f"><td class="memItemLeft" align="right" valign="top"><a id="a6b8daa42eddea50fc43dfb18cd3fff5f" name="a6b8daa42eddea50fc43dfb18cd3fff5f"></a>
+std::string&#160;</td><td class="memItemRight" valign="bottom"><b>TranslateOr</b> (std::string_view key, std::string_view default_text) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a9ad68d7f4c6efc9f72a432235b9f3cc1" id="r_a9ad68d7f4c6efc9f72a432235b9f3cc1"><td class="memItemLeft" align="right" valign="top"><a id="a9ad68d7f4c6efc9f72a432235b9f3cc1" name="a9ad68d7f4c6efc9f72a432235b9f3cc1"></a>
 static <a class="el" href="classi18n_1_1Translator.html">Translator</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>GetInstance</b> ()</td></tr>
+<tr class="memitem:af8c0dbd39cc332734d08fab4891d789b" id="r_af8c0dbd39cc332734d08fab4891d789b"><td class="memItemLeft" align="right" valign="top"><a id="af8c0dbd39cc332734d08fab4891d789b" name="af8c0dbd39cc332734d08fab4891d789b"></a>
+static std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><b>ExecutableDirectory</b> ()</td></tr>
 </table>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>src/editor/i18n/<a class="el" href="translator_8hpp_source.html">translator.hpp</a></li>
