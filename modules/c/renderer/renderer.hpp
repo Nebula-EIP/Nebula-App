@@ -40,6 +40,8 @@ inline constexpr core::PropertyId kValue = 2;
 inline constexpr core::PropertyId kOperator = 3;
 inline constexpr core::PropertyId kCondition = 4;
 inline constexpr core::PropertyId kType = 5;
+/// Display only, never stored: type an operator really computes in.
+inline constexpr core::PropertyId kComputedType = 6;
 }  // namespace properties
 
 /**

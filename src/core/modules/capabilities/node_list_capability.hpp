@@ -175,6 +175,25 @@ class IInputTypedNodeConfiguration {
         (void)refused;
         return {};
     }
+
+    /**
+     * @brief Get the properties to show in the fields of a node.
+     *
+     * Lets a field show what the connections make of a setting (the type an
+     * operator really computes in). Only the display changes: the result is
+     * passed to the renderer capability and never stored in the node.
+     *
+     * @param connected_types Same as ResolveConnectedNode.
+     *
+     * @return The properties of the node, as is by default.
+     */
+    virtual PropertyMap DisplayProperties(
+        NodeType type, const PropertyMap &properties,
+        const std::vector<DataType> &connected_types) const {
+        (void)type;
+        (void)connected_types;
+        return properties;
+    }
 };
 
 /**

@@ -181,6 +181,37 @@ std::string CNodeListCapability::InputRefusalReason(
     return {};
 }
 
+core::PropertyMap CNodeListCapability::DisplayProperties(
+    core::NodeType type, const core::PropertyMap &properties,
+    const std::vector<core::DataType> &connected_types) const {
+    const std::string kOp = ReadText(properties, properties::kOperator, "+");
+    const bool kIsConnected =
+        std::any_of(connected_types.begin(), connected_types.end(),
+                    [](core::DataType connected) { return connected != 0; });
+    if (types_capa_ == nullptr || !kIsConnected || kOp == "&&" || kOp == "||" ||
+        NodeName(type) != "Operator") {
+        return properties;
+    }
+
+    const auto kConfig = ResolveOperator(GetNodeConfiguration(type), properties,
+                                         connected_types);
+    const core::DataType kInt = GetTypeId("int");
+    const core::DataType kFloat = GetTypeId("float");
+    std::string computed = "int";
+    for (const auto &pin : kConfig.input_pins_) {
+        if (!types_capa_->IsImplicitlyConvertible(pin.type_, kInt)) {
+            return properties;  // Strings: nothing is converted.
+        }
+        if (pin.type_ == kFloat) {
+            computed = "float";
+        }
+    }
+    core::PropertyMap displayed = properties;
+    displayed[properties::kComputedType] = {properties::kComputedType,
+                                            computed};
+    return displayed;
+}
+
 core::capa::NodeConfiguration CNodeListCapability::ResolveOperator(
     core::capa::NodeConfiguration config, const core::PropertyMap &properties,
     const std::vector<core::DataType> &connected_types) const {

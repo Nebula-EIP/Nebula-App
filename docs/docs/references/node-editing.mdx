@@ -107,7 +107,7 @@ raylib's input into flags, so the behavior is unit tested without a window.
 | --- | --- |
 | Variable | Nom (C++ identifier), Type |
 | Literal | Valeur (depends on the type), Type |
-| Operator | Opérateur: `+ - * / %`, comparisons, `&&`, `\|\|`; Type (of the operands that are not connected) |
+| Operator | Opérateur: `+ - * / %`, comparisons, `&&`, `\|\|`; Type (computed type, locked, once an operand is connected) |
 | Condition | Condition (checkbox) |
 | Function | Nom (C++ identifier) |
 | Loop and others | none |
@@ -155,6 +155,10 @@ and the result follows:
 - An operand that is not connected has the type of the **Type** field (`int` by
   default). With Type `string`, both operands must be strings (`+` and
   comparisons). `void` is always refused.
+- As soon as an operand is connected, the **Type** field shows the type the
+  operator **computes in** (`float` if an operand is `float`, else `int`) and is
+  locked. The stored choice comes back once the links are removed. Module side:
+  `IInputTypedNodeConfiguration::DisplayProperties`, display only.
 
 Every other node still requires strictly equal types.
 

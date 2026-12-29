@@ -28,6 +28,8 @@ namespace properties {
     inline constexpr core::PropertyId kOperator = 3;
     inline constexpr core::PropertyId kCondition = 4;
     inline constexpr core::PropertyId kType = 5;
+    /// Display only, never stored: type an operator really computes in.
+    inline constexpr core::PropertyId kComputedType = 6;
 }
 
 /**
@@ -71,6 +73,14 @@ class CNodeListCapability : public core::capa::INodeListCapability,
     std::string InputRefusalReason(core::NodeType type,
                                    const core::PropertyMap &properties,
                                    core::DataType refused) const override;
+
+    /**
+     * @brief Adds kComputedType to an arithmetic operator with at least one
+     * connected operand.
+     */
+    core::PropertyMap DisplayProperties(
+        core::NodeType type, const core::PropertyMap &properties,
+        const std::vector<core::DataType> &connected_types) const override;
 
    private:
     struct RegisteredNode {

@@ -619,7 +619,8 @@ void Application::RefreshNodeFields() {
             node_renderer_->SupportsNodeType(node->Type())) {
             try {
                 components = node_renderer_->GetNodeComponents(
-                    id, node->Type(), node->Properties());
+                    id, node->Type(),
+                    ui::DisplayedProperties(graph_, NodeList(), *node));
             } catch (const std::exception &error) {
                 utils::Logger::GetInstance().Log(
                     utils::LogLevel::kError, std::source_location::current(),

@@ -238,6 +238,22 @@ TEST(CRendererTest, OperatorOffersTheSupportedOperators) {
     EXPECT_EQ(recorder.calls_, 1);
 }
 
+TEST(CRendererTest, OperatorShowsTheComputedTypeWithoutEditingIt) {
+    RendererCapability renderer;
+    c_module::renderer::RegisterProviders(renderer);
+    PropertyMap properties{{kOperator, Text("+")}, {kType, Text("int")}};
+
+    auto free = renderer.GetNodeComponents(5, kBinaryExpression, properties);
+    EXPECT_EQ(std::get<Select>(free[1]).selected_index_, 0U);
+    EXPECT_TRUE(std::get<Select>(free[1]).enabled_);
+
+    properties[c_module::renderer::properties::kComputedType] = Text("float");
+    auto linked = renderer.GetNodeComponents(5, kBinaryExpression, properties);
+    const auto &type = std::get<Select>(linked[1]);
+    EXPECT_EQ(type.options_[type.selected_index_], "float");
+    EXPECT_FALSE(type.enabled_);
+}
+
 TEST(CRendererTest, ConditionAndLoopSettings) {
     RendererCapability renderer;
     c_module::renderer::RegisterProviders(renderer);

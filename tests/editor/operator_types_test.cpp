@@ -320,6 +320,47 @@ TEST_F(OperatorTypesTest, TheTypeFieldOnlyDrivesFreeOperands) {
     EXPECT_EQ(OutputType(kOp), "int");
 }
 
+TEST_F(OperatorTypesTest, TheTypeFieldShowsTheComputedType) {
+    // Empty: the field shows the stored type and can be edited.
+    const auto kComputed = [this](core::NodeId id) -> std::string {
+        const auto kShown = editor::ui::DisplayedProperties(
+            graph_, nodes_.get(), *graph_.GetNode(id));
+        const auto kValue = kShown.find(properties::kComputedType);
+        return kValue == kShown.end()
+                   ? ""
+                   : std::any_cast<std::string>(kValue->second.value_);
+    };
+    const core::NodeId kOp = CreateOperator("+");
+    EXPECT_EQ(kComputed(kOp), "");
+
+    const core::ConnectionId kLink =
+        MustLink(Create(kLiteral, "float"), kOp, 0);
+    EXPECT_EQ(kComputed(kOp), "float");
+    // Only the display changes.
+    EXPECT_FALSE(
+        graph_.GetNode(kOp)->Properties().contains(properties::kComputedType));
+    EXPECT_EQ(std::any_cast<std::string>(
+                  graph_.GetNode(kOp)->GetProperty(properties::kType)->value_),
+              "int");
+
+    ASSERT_TRUE(Remove({kLink}).applied_);
+    EXPECT_EQ(kComputed(kOp), "");
+    MustLink(Create(kLiteral, "char"), kOp, 0);
+    EXPECT_EQ(kComputed(kOp), "int");
+
+    // A comparison computes in float too, even if its result is a bool.
+    const core::NodeId kLess = CreateOperator("<");
+    MustLink(Create(kLiteral, "float"), kLess, 1);
+    EXPECT_EQ(kComputed(kLess), "float");
+
+    const core::NodeId kAnd = CreateOperator("&&");
+    MustLink(Create(kLiteral, "bool"), kAnd, 0);
+    EXPECT_EQ(kComputed(kAnd), "");
+    const core::NodeId kConcat = Create(kOperator, "string");
+    MustLink(Create(kLiteral, "string"), kConcat, 0);
+    EXPECT_EQ(kComputed(kConcat), "");
+}
+
 // ---------------------------------------------------------------------------
 // Links, replacements, chains
 

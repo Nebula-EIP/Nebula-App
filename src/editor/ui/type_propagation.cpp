@@ -316,6 +316,34 @@ std::vector<core::ConnectionId> BlockingConnections(
     return connections;
 }
 
+core::PropertyMap DisplayedProperties(
+    const core::Graph &graph, const core::capa::INodeListCapability *nodes,
+    const core::Node &node) {
+    const auto *typed_nodes =
+        dynamic_cast<const core::capa::IInputTypedNodeConfiguration *>(nodes);
+    if (typed_nodes == nullptr) {
+        return node.Properties();
+    }
+    std::vector<core::DataType> connected(node.InputPins().size(), 0);
+    for (const auto &[id, connection] : graph.GetAllConnections()) {
+        (void)id;
+        if (connection.to_node_ != node.Id()) {
+            continue;
+        }
+        for (std::size_t index = 0; index < connected.size(); ++index) {
+            if (node.InputPins()[index].id_ == connection.in_pin_) {
+                connected[index] = connection.data_type_;
+            }
+        }
+    }
+    try {
+        return typed_nodes->DisplayProperties(node.Type(), node.Properties(),
+                                              connected);
+    } catch (const std::exception &) {
+        return node.Properties();  // Unknown to the module.
+    }
+}
+
 RemovalOutcome RequestRemoval(
     core::Graph &graph, const core::capa::INodeListCapability *nodes,
     const std::vector<core::ConnectionId> &connections,

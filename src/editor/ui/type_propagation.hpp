@@ -113,6 +113,17 @@ struct TypePlan {
     const std::vector<TypeConflict> &conflicts);
 
 /**
+ * @brief Properties to show in the fields of a node: its own, completed by the
+ * module according to what is connected
+ * (core::capa::IInputTypedNodeConfiguration::DisplayProperties).
+ *
+ * @param nodes Node list capability of the module (may be null).
+ */
+[[nodiscard]] core::PropertyMap DisplayedProperties(
+    const core::Graph &graph, const core::capa::INodeListCapability *nodes,
+    const core::Node &node);
+
+/**
  * @brief Result of a removal request.
  */
 struct RemovalOutcome {
