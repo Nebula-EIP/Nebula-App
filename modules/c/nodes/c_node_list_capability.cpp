@@ -23,6 +23,23 @@
 
 namespace c_module {
 
+namespace {
+
+/// Text stored in a property, or the fallback when missing or not a text.
+std::string ReadText(const core::PropertyMap &properties, core::PropertyId id,
+                     std::string fallback) {
+    const auto kProperty = properties.find(id);
+    if (kProperty != properties.end()) {
+        const auto *text = std::any_cast<std::string>(&kProperty->second.value_);
+        if (text != nullptr) {
+            return *text;
+        }
+    }
+    return fallback;
+}
+
+}  // namespace
+
 CNodeListCapability::CNodeListCapability(core::capa::ITypeListCapability *types_capa)
     : types_capa_(types_capa) {
     for (const auto& name : pending_names_) {
@@ -115,31 +132,7 @@ core::capa::NodeConfiguration CNodeListCapability::ResolveNodeConfiguration(
     }
 
     if (kName == "Operator") {
-        const core::DataType kOperandType = GetTypeId(kReadType("int"));
-        std::string op = "+";
-        const auto kOpProperty = properties.find(properties::kOperator);
-        if (kOpProperty != properties.end()) {
-            const auto *kOpText =
-                std::any_cast<std::string>(&kOpProperty->second.value_);
-            if (kOpText != nullptr) {
-                op = *kOpText;
-            }
-        }
-        const bool kIsLogical = (op == "&&" || op == "||");
-        const bool kIsComparison =
-            (op == "==" || op == "!=" || op == "<" || op == "<=" ||
-             op == ">" || op == ">=");
-        const core::DataType kInputType =
-            kIsLogical ? GetTypeId("bool") : kOperandType;
-        const core::DataType kOutputType =
-            (kIsLogical || kIsComparison) ? GetTypeId("bool") : kOperandType;
-        for (auto &pin : config.input_pins_) {
-            pin.type_ = kInputType;
-        }
-        for (auto &pin : config.output_pins_) {
-            pin.type_ = kOutputType;
-        }
-        return config;
+        return ResolveOperator(std::move(config), properties, {});
     }
 
     if (kName == "FunctionInput") {
@@ -163,6 +156,116 @@ core::capa::NodeConfiguration CNodeListCapability::ResolveNodeConfiguration(
         return config;
     }
 
+    return config;
+}
+
+std::optional<core::capa::NodeConfiguration>
+CNodeListCapability::ResolveConnectedNode(
+    core::NodeType type, const core::PropertyMap &properties,
+    const std::vector<core::DataType> &connected_types) const {
+    if (NodeName(type) != "Operator") {
+        return std::nullopt;
+    }
+    return ResolveOperator(GetNodeConfiguration(type), properties,
+                           connected_types);
+}
+
+std::string CNodeListCapability::InputRefusalReason(
+    core::NodeType type, const core::PropertyMap &properties,
+    core::DataType refused) const {
+    if (NodeName(type) == "Operator" && refused == GetTypeId("float") &&
+        ReadText(properties, properties::kOperator, "+") == "%") {
+        return "L'opérateur « % » n'accepte pas « float » : en C, le modulo "
+               "n'existe que pour les entiers.";
+    }
+    return {};
+}
+
+core::PropertyMap CNodeListCapability::DisplayProperties(
+    core::NodeType type, const core::PropertyMap &properties,
+    const std::vector<core::DataType> &connected_types) const {
+    const std::string kOp = ReadText(properties, properties::kOperator, "+");
+    const bool kIsConnected =
+        std::any_of(connected_types.begin(), connected_types.end(),
+                    [](core::DataType connected) { return connected != 0; });
+    if (types_capa_ == nullptr || !kIsConnected || kOp == "&&" || kOp == "||" ||
+        NodeName(type) != "Operator") {
+        return properties;
+    }
+
+    const auto kConfig = ResolveOperator(GetNodeConfiguration(type), properties,
+                                         connected_types);
+    const core::DataType kInt = GetTypeId("int");
+    const core::DataType kFloat = GetTypeId("float");
+    std::string computed = "int";
+    for (const auto &pin : kConfig.input_pins_) {
+        if (!types_capa_->IsImplicitlyConvertible(pin.type_, kInt)) {
+            return properties;  // Strings: nothing is converted.
+        }
+        if (pin.type_ == kFloat) {
+            computed = "float";
+        }
+    }
+    core::PropertyMap displayed = properties;
+    displayed[properties::kComputedType] = {properties::kComputedType,
+                                            computed};
+    return displayed;
+}
+
+core::capa::NodeConfiguration CNodeListCapability::ResolveOperator(
+    core::capa::NodeConfiguration config, const core::PropertyMap &properties,
+    const std::vector<core::DataType> &connected_types) const {
+    const core::DataType kInt = GetTypeId("int");
+    const core::DataType kFloat = GetTypeId("float");
+    const core::DataType kBool = GetTypeId("bool");
+    const std::string kOp = ReadText(properties, properties::kOperator, "+");
+    const bool kIsLogical = kOp == "&&" || kOp == "||";
+    const bool kIsComparison = kOp == "==" || kOp == "!=" || kOp == "<" ||
+                               kOp == "<=" || kOp == ">" || kOp == ">=";
+    const bool kIntegersOnly = kOp == "%";
+
+    // Type of the operands that are not connected.
+    const std::string kTypeName = ReadText(properties, properties::kType, "int");
+    core::DataType declared = kTypeName == "void" ? 0 : GetTypeId(kTypeName);
+    if (declared == 0) {
+        declared = kInt;
+    }
+    if (kIsLogical) {
+        declared = kBool;
+    }
+    if (kIntegersOnly && declared == kFloat) {
+        declared = kInt;
+    }
+    // Strings and conditions are not computed with: no conversion.
+    const bool kIsArithmetic =
+        !kIsLogical && types_capa_ != nullptr &&
+        types_capa_->IsImplicitlyConvertible(declared, kInt);
+
+    bool has_float = false;
+    for (std::size_t index = 0; index < config.input_pins_.size(); ++index) {
+        core::DataType &pin_type = config.input_pins_[index].type_;
+        pin_type = declared;
+        const core::DataType kConnected =
+            index < connected_types.size() ? connected_types[index] : 0;
+        if (kIsArithmetic && kConnected != 0 &&
+            types_capa_->IsImplicitlyConvertible(kConnected, declared) &&
+            !(kIntegersOnly && kConnected == kFloat)) {
+            pin_type = kConnected;
+        }
+        has_float = has_float || pin_type == kFloat;
+    }
+
+    // Usual arithmetic conversions: float wins, everything else is promoted
+    // to int (bool and char included).
+    core::DataType result = declared;
+    if (kIsLogical || kIsComparison) {
+        result = kBool;
+    } else if (kIsArithmetic) {
+        result = has_float ? kFloat : kInt;
+    }
+    for (auto &pin : config.output_pins_) {
+        pin.type_ = result;
+    }
     return config;
 }
 

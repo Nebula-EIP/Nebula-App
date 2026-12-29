@@ -24,8 +24,12 @@ const std::vector<std::string_view> kTypesNames = {
     "string",  ///> string pointer
 };
 
+/// C arithmetic types: C converts them to each other implicitly.
+const std::vector<std::string_view> kArithmeticTypes = {"int", "float", "bool",
+                                                        "char"};
+
 }  // namespace
 
 core::capa::TypeListCapability *CreateTypeListCapa() {
-    return new core::capa::TypeListCapability(kTypesNames);
+    return new core::capa::TypeListCapability(kTypesNames, kArithmeticTypes);
 }

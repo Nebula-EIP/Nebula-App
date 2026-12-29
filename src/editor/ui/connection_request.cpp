@@ -15,8 +15,6 @@
 #include <string>
 #include <utility>
 
-#include "exception/graph_exception/connection_exception.hpp"
-
 namespace editor::ui {
 
 namespace {
@@ -31,6 +29,8 @@ ConnectionOutcome Failure(std::string message, const HitResult &pin) {
         .error_ = std::move(message),
         .faulty_pin_ = pin,
         .replaced_ = {},
+        .retyped_nodes_ = {},
+        .blocking_connections_ = {},
     };
 }
 
@@ -78,6 +78,21 @@ ConnectionOutcome TypeMismatch(const core::Graph &graph,
                    end);
 }
 
+/// Why the module refuses the type of the output, empty when it does not say.
+std::string RefusalReason(const core::Graph &graph,
+                          const core::capa::INodeListCapability *nodes,
+                          const HitResult &output, const HitResult &input) {
+    const auto *typed_nodes =
+        dynamic_cast<const core::capa::IInputTypedNodeConfiguration *>(nodes);
+    const core::Node *target = graph.GetNode(input.node_id_);
+    const core::Pin *out_pin = FindPin(graph, output);
+    if (typed_nodes == nullptr || target == nullptr || out_pin == nullptr) {
+        return {};
+    }
+    return typed_nodes->InputRefusalReason(target->Type(), target->Properties(),
+                                           out_pin->type_);
+}
+
 }  // namespace
 
 ConnectionRule CheckConnectionRule(const PinEnd &start,
@@ -100,9 +115,11 @@ ConnectionRule CheckConnectionRule(const PinEnd &start,
     return ConnectionRule::kAllowed;
 }
 
-ConnectionOutcome RequestConnection(core::Graph &graph, const HitResult &start,
-                                    const HitResult &end,
-                                    const TypeNameResolver &type_name) {
+ConnectionOutcome RequestConnection(
+    core::Graph &graph, const HitResult &start, const HitResult &end,
+    const TypeNameResolver &type_name,
+    const core::capa::INodeListCapability *nodes,
+    const NodeTitleResolver &node_title) {
     // Released on the pin it started from: a click, not a connection.
     if (start.node_id_ == end.node_id_ && start.pin_id_ == end.pin_id_ &&
         start.part_ == end.part_) {
@@ -127,27 +144,63 @@ ConnectionOutcome RequestConnection(core::Graph &graph, const HitResult &start,
         case ConnectionRule::kSameNode:
             return Failure("Un node ne peut pas être relié à lui-même.", end);
         case ConnectionRule::kTypeMismatch:
-            return TypeMismatch(graph, output, input, end, type_name);
+            break;  // The input may adapt: see the plan below.
+    }
+
+    // The same link drawn again.
+    if (const core::ConnectionId kExisting = graph.GetConnectionId(
+            output.node_id_, output.pin_id_, input.node_id_, input.pin_id_);
+        kExisting != 0) {
+        ConnectionOutcome outcome;
+        outcome.connection_ = kExisting;
+        return outcome;
+    }
+
+    if (FindPin(graph, output) == nullptr || FindPin(graph, input) == nullptr) {
+        return Failure("Connexion impossible : broche introuvable.", end);
+    }
+
+    // The new connection takes priority over the one on the input.
+    const std::vector<core::ConnectionId> kReplaced =
+        graph.PinConnections(input.node_id_, input.pin_id_, true);
+    GraphEdit edit;
+    edit.added_ = core::Connection{.from_node_ = output.node_id_,
+                                   .out_pin_ = output.pin_id_,
+                                   .to_node_ = input.node_id_,
+                                   .in_pin_ = input.pin_id_,
+                                   .data_type_ = 0};
+    edit.removed_connections_.insert(kReplaced.begin(), kReplaced.end());
+    const TypePlan kPlan = PlanTypes(graph, nodes, edit);
+    if (kPlan.RefusesAddedConnection()) {
+        ConnectionOutcome refused =
+            TypeMismatch(graph, output, input, end, type_name);
+        if (std::string reason = RefusalReason(graph, nodes, output, input);
+            !reason.empty()) {
+            refused.error_ = std::move(reason);
+        }
+        return refused;
+    }
+    if (!kPlan.Allowed()) {
+        ConnectionOutcome refused = Failure(
+            "Connexion refusée. " + DescribeConflicts(graph, kPlan.conflicts_,
+                                                      type_name, node_title),
+            end);
+        refused.blocking_connections_ = BlockingConnections(kPlan.conflicts_);
+        return refused;
     }
 
     try {
         ConnectionOutcome outcome;
-        try {
-            outcome.connection_ = graph.Connect(output.node_id_, output.pin_id_,
-                                                input.node_id_, input.pin_id_);
-        } catch (const core::InputAlreadyConnectedException &) {
-            // The new connection takes priority over the one on the input.
-            // Types are checked before, so connecting again cannot fail on
-            // them.
-            outcome.replaced_ =
-                graph.PinConnections(input.node_id_, input.pin_id_, true);
-            graph.DisconnectInputPin(input.node_id_, input.pin_id_);
-            outcome.connection_ = graph.Connect(output.node_id_, output.pin_id_,
-                                                input.node_id_, input.pin_id_);
+        for (const core::ConnectionId kId : kReplaced) {
+            graph.Disconnect(kId);
         }
+        // The types already follow the new connection: it cannot be refused.
+        graph.SetPinTypes(kPlan.updates_);
+        outcome.connection_ = graph.Connect(output.node_id_, output.pin_id_,
+                                            input.node_id_, input.pin_id_);
+        outcome.replaced_ = kReplaced;
+        outcome.retyped_nodes_ = kPlan.ChangedNodes();
         return outcome;
-    } catch (const core::TypeMismatchException &) {
-        return TypeMismatch(graph, output, input, end, type_name);
     } catch (const std::exception &error) {
         return Failure(std::string("Connexion impossible : ") + error.what(),
                        end);

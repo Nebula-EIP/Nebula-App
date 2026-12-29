@@ -930,3 +930,41 @@ TEST(GraphSingleInput, TypeMismatchIsReportedFirst)
     EXPECT_THROW(graph.Connect(other, otherOut, target, targetIn),
                  core::TypeMismatchException);
 }
+
+TEST(GraphSetPinTypes, ChangesBothEndsOfAConnection)
+{
+    core::Graph graph;
+    const core::NodeId from = graph.CreateNode(1).Id();
+    const core::NodeId to = graph.CreateNode(1).Id();
+    const core::PinId out = graph.AddOutputPin(from, "out", 2);
+    const core::PinId in = graph.AddInputPin(to, "in", 2);
+    const core::ConnectionId link = graph.Connect(from, out, to, in);
+
+    graph.SetPinTypes({{from, out, false, 3}, {to, in, true, 3}});
+
+    EXPECT_EQ(graph.GetNode(from)->OutputPin(out)->type_, 3);
+    EXPECT_EQ(graph.GetNode(to)->InputPin(in)->type_, 3);
+    EXPECT_EQ(graph.GetAllConnections().at(link).data_type_, 3);
+}
+
+TEST(GraphSetPinTypes, IsAllOrNothing)
+{
+    core::Graph graph;
+    const core::NodeId from = graph.CreateNode(1).Id();
+    const core::NodeId to = graph.CreateNode(1).Id();
+    const core::PinId out = graph.AddOutputPin(from, "out", 2);
+    const core::PinId in = graph.AddInputPin(to, "in", 2);
+    const core::PinId free_pin = graph.AddInputPin(to, "free", 2);
+    graph.Connect(from, out, to, in);
+
+    EXPECT_THROW(
+        graph.SetPinTypes({{to, free_pin, true, 3}, {from, out, false, 3}}),
+        core::TypeMismatchException);
+    EXPECT_THROW(graph.SetPinTypes({{to, free_pin, true, 3}, {to, 99, true, 3}}),
+                 core::PinNotFoundException);
+    EXPECT_THROW(graph.SetPinTypes({{to, free_pin, true, 3}, {99, 1, true, 3}}),
+                 core::NodeNotFoundException);
+    EXPECT_EQ(graph.GetNode(to)->InputPin(free_pin)->type_, 2);
+    EXPECT_EQ(graph.GetNode(from)->OutputPin(out)->type_, 2);
+}
+

@@ -18,19 +18,9 @@
 
 #include "core/graph/graph.hpp"
 #include "core/modules/capabilities/node_list_capability.hpp"
+#include "type_propagation.hpp"
 
 namespace editor::ui {
-
-/**
- * @brief A pin whose type changes with the properties.
- *
- */
-struct PinTypeChange {
-    core::PinId pin_id_ = 0;
-    bool is_input_ = false;
-    core::DataType from_ = 0;
-    core::DataType to_ = 0;
-};
 
 /**
  * @brief Result of a property change request.
@@ -38,27 +28,32 @@ struct PinTypeChange {
  */
 struct PropertyChangeOutcome {
     bool applied_ = false;
-    std::vector<PinTypeChange> pin_changes_;  ///< Applied (or refused) changes
+    /// Applied (or refused) changes of the pins of the edited node
+    std::vector<PinTypeChange> pin_changes_;
+    /// Nodes whose pins changed type, further nodes included (when applied).
+    std::vector<core::NodeId> retyped_nodes_;
     /**
      * @brief Connections that prevent the change (empty when applied).
      *
      */
     std::vector<core::ConnectionId> blocking_connections_;
     /**
-     * @brief Pin of the edited node that is still connected, when refused.
+     * @brief Connected pin that cannot change type, when refused.
      *
      */
     std::optional<PinTypeChange> blocked_pin_;
-    std::string error_;  ///< French message when refused
+    core::NodeId blocked_node_ = 0;  ///< Node of blocked_pin_
+    std::string error_;              ///< French message when refused
 };
 
 /**
  * @brief Applies new property values to a node of the graph.
  *
  * The node list capability tells which pin types the new properties give
- * (a literal switched to float outputs a float). A connected pin never
- * changes type: the whole change is refused, nothing is modified, and the
- * outcome lists the connections to remove first.
+ * (a literal switched to float outputs a float). The nodes that adapt to
+ * their inputs follow. A connection never links two different types: if one
+ * would, the whole change is refused, nothing is modified, and the outcome
+ * lists the connections to remove first.
  *
  * @param graph The graph holding the node.
  * @param nodes Node list capability of the node's module (may be null: pins

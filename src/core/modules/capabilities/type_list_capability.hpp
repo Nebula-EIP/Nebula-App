@@ -79,6 +79,24 @@ class ITypeListCapability : public core::ICapability {
      * types.
      */
     virtual std::span<const TypeDefinition> Types() const noexcept = 0;
+
+    /**
+     * @brief Tells if the language converts a value from one type to another
+     * without being asked to (C converts int to float and back).
+     *
+     * This is a fact about the types only: whether a pin takes advantage of
+     * it is decided by its node (see IInputTypedNodeConfiguration).
+     *
+     * @param from Id of the type of the value
+     * @param to Id of the wanted type
+     *
+     * @return true when the conversion is implicit. The default only accepts
+     * a type for itself.
+     */
+    virtual bool IsImplicitlyConvertible(DataType from,
+                                         DataType to) const noexcept {
+        return from == to;
+    }
 };
 
 /**
@@ -93,19 +111,26 @@ class TypeListCapability final : public ITypeListCapability {
      *
      * @param types_list List of all types to be stored in this capability
      *
+     * @param convertible_types Names of the types that all convert implicitly
+     * to each other (the arithmetic types in C). Empty: no conversion.
+     *
      * @throw `DuplicateTypeNameException` When there are repeting names in the
      * provided types_list
      */
     explicit TypeListCapability(
-        const std::vector<std::string_view> &types_list);
+        const std::vector<std::string_view> &types_list,
+        std::vector<std::string_view> convertible_types = {});
     ~TypeListCapability() override = default;
 
     std::string_view *RegisterType(DataType type_id) noexcept override;
     DataType TypeId(std::string_view type_name) const noexcept override;
     std::string_view TypeName(DataType type_id) const noexcept override;
     std::span<const TypeDefinition> Types() const noexcept override;
+    bool IsImplicitlyConvertible(DataType from,
+                                 DataType to) const noexcept override;
 
    private:
+    std::vector<std::string_view> convertible_types_;
     std::vector<std::string_view> unregistered_types_;
     std::size_t next_type_index_ = 0;
     std::vector<TypeDefinition> registered_types_;

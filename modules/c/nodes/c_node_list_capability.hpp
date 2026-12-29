@@ -28,6 +28,8 @@ namespace properties {
     inline constexpr core::PropertyId kOperator = 3;
     inline constexpr core::PropertyId kCondition = 4;
     inline constexpr core::PropertyId kType = 5;
+    /// Display only, never stored: type an operator really computes in.
+    inline constexpr core::PropertyId kComputedType = 6;
 }
 
 /**
@@ -35,7 +37,8 @@ namespace properties {
  * Provides the node catalogue, pins, and default properties for C nodes.
  */
 class CNodeListCapability : public core::capa::INodeListCapability,
-                            public core::capa::IPinTypeNodeConfiguration {
+                            public core::capa::IPinTypeNodeConfiguration,
+                            public core::capa::IInputTypedNodeConfiguration {
    public:
     explicit CNodeListCapability(core::capa::ITypeListCapability *types_capa);
     ~CNodeListCapability() override = default;
@@ -58,6 +61,26 @@ class CNodeListCapability : public core::capa::INodeListCapability,
 
     std::optional<core::capa::NodeConfiguration> ConfigureNodeForPinType(
         core::NodeType type, core::DataType pin_type) const override;
+
+    /**
+     * @brief Operator only: a connected operand keeps its own type and the
+     * result follows C's usual arithmetic conversions.
+     */
+    std::optional<core::capa::NodeConfiguration> ResolveConnectedNode(
+        core::NodeType type, const core::PropertyMap &properties,
+        const std::vector<core::DataType> &connected_types) const override;
+
+    std::string InputRefusalReason(core::NodeType type,
+                                   const core::PropertyMap &properties,
+                                   core::DataType refused) const override;
+
+    /**
+     * @brief Adds kComputedType to an arithmetic operator with at least one
+     * connected operand.
+     */
+    core::PropertyMap DisplayProperties(
+        core::NodeType type, const core::PropertyMap &properties,
+        const std::vector<core::DataType> &connected_types) const override;
 
    private:
     struct RegisteredNode {
@@ -138,6 +161,15 @@ class CNodeListCapability : public core::capa::INodeListCapability,
     core::capa::NodeConfiguration GetForConfig() const;
     
     core::DataType GetTypeId(std::string_view name) const;
+
+    /**
+     * @brief Pin types of an operator. The property kType is the type of the
+     * operands that are not connected (connected_types: 0 or missing).
+     */
+    core::capa::NodeConfiguration ResolveOperator(
+        core::capa::NodeConfiguration config,
+        const core::PropertyMap &properties,
+        const std::vector<core::DataType> &connected_types) const;
 
     /**
      * @brief Name of the registered node type, empty when unknown.

@@ -188,6 +188,22 @@ class Graph {
     void SetPinType(NodeId node_id, PinId pin_id, bool is_input, DataType type);
 
     /**
+     * @brief Changes the data types of several pins at once
+     *
+     * Unlike SetPinType, connected pins can change, as long as both ends of
+     * each of their connections still have the same type afterwards. It is all
+     * or nothing: nothing changes when an exception is thrown.
+     *
+     * @param updates The pins to change, with their new types
+     *
+     * @throws `core::NodeNotFoundException` A node does not exist.
+     * @throws `core::PinNotFoundException` A pin does not exist.
+     * @throws `core::TypeMismatchException` A connection would link two
+     * different types.
+     */
+    void SetPinTypes(const std::vector<PinTypeUpdate> &updates);
+
+    /**
      * @brief Lists the connections attached to a pin
      *
      * @param node_id Id of the node

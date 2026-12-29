@@ -619,7 +619,8 @@ void Application::RefreshNodeFields() {
             node_renderer_->SupportsNodeType(node->Type())) {
             try {
                 components = node_renderer_->GetNodeComponents(
-                    id, node->Type(), node->Properties());
+                    id, node->Type(),
+                    ui::DisplayedProperties(graph_, NodeList(), *node));
             } catch (const std::exception &error) {
                 utils::Logger::GetInstance().Log(
                     utils::LogLevel::kError, std::source_location::current(),
@@ -661,46 +662,61 @@ void Application::ApplyPropertyChanges() {
     auto changes = std::move(pending_property_changes_);
     pending_property_changes_.clear();
 
-    const auto kTitle = [this](core::NodeId node_id) {
-        const auto &views = renderer_.node_canvas_.Views();
-        const auto kView = views.find(node_id);
-        return kView == views.end() ? std::string{"?"} : kView->second->Title();
-    };
     for (const auto &[node_id, properties] : changes) {
         const ui::PropertyChangeOutcome kOutcome = ui::ApplyPropertyChange(
-            graph_, module_ != nullptr ? module_->Nodes() : nullptr, node_id,
-            properties, [this](core::DataType type) { return TypeName(type); },
-            kTitle);
-
-        const auto &views = renderer_.node_canvas_.Views();
-        const auto kView = views.find(node_id);
+            graph_, NodeList(), node_id, properties,
+            [this](core::DataType type) { return TypeName(type); },
+            [this](core::NodeId id) { return NodeTitle(id); });
         if (kOutcome.applied_) {
-            const core::Node *node = graph_.GetNode(node_id);
-            if (!kOutcome.pin_changes_.empty() && node != nullptr &&
-                kView != views.end()) {
-                kView->second->Refresh(*node);
-            }
+            RefreshNodeViews(kOutcome.retyped_nodes_);
             continue;
         }
 
-        std::string message = kOutcome.error_;
+        const auto &views = renderer_.node_canvas_.Views();
+        const auto kView = views.find(kOutcome.blocked_node_);
         if (kOutcome.blocked_pin_ && kView != views.end()) {
             kView->second->SetErrorPin(kOutcome.blocked_pin_->pin_id_,
                                        kOutcome.blocked_pin_->is_input_);
         }
-        if (!kOutcome.blocking_connections_.empty()) {
-            // Select only the link, so Suppr removes it and nothing else.
-            renderer_.node_canvas_.SetSelection({});
-            node_fields_.CancelEdit();
-            selected_connection_ = kOutcome.blocking_connections_.front();
-            message += kOutcome.blocking_connections_.size() == 1
-                           ? " (sélectionnée : Suppr)"
-                           : " (la première est sélectionnée : Suppr)";
-        }
-        ShowError(std::move(message));
+        ShowBlockedEdit(kOutcome.error_, kOutcome.blocking_connections_);
     }
     // Show the new values this frame already.
     RefreshNodeFields();
+}
+
+void Application::ShowBlockedEdit(
+    std::string message, const std::vector<core::ConnectionId> &blocking) {
+    if (!blocking.empty()) {
+        // Select only the link, so Suppr removes it and nothing else.
+        renderer_.node_canvas_.SetSelection({});
+        node_fields_.CancelEdit();
+        selected_connection_ = blocking.front();
+        message += blocking.size() == 1
+                       ? " (sélectionnée : Suppr)"
+                       : " (la première est sélectionnée : Suppr)";
+    }
+    ShowError(std::move(message));
+}
+
+const core::capa::INodeListCapability *Application::NodeList() const {
+    return module_ != nullptr ? module_->Nodes() : nullptr;
+}
+
+std::string Application::NodeTitle(core::NodeId node_id) const {
+    const auto &views = renderer_.node_canvas_.Views();
+    const auto kView = views.find(node_id);
+    return kView == views.end() ? std::string{"?"} : kView->second->Title();
+}
+
+void Application::RefreshNodeViews(const std::vector<core::NodeId> &node_ids) {
+    const auto &views = renderer_.node_canvas_.Views();
+    for (const core::NodeId kId : node_ids) {
+        const core::Node *node = graph_.GetNode(kId);
+        const auto kView = views.find(kId);
+        if (node != nullptr && kView != views.end()) {
+            kView->second->Refresh(*node);
+        }
+    }
 }
 
 void Application::HandleConnectionRequest() {
@@ -711,7 +727,8 @@ void Application::HandleConnectionRequest() {
 
     ReportConnectionOutcome(ui::RequestConnection(
         graph_, kPending->first, kPending->second,
-        [this](core::DataType type) { return TypeName(type); }));
+        [this](core::DataType type) { return TypeName(type); }, NodeList(),
+        [this](core::NodeId id) { return NodeTitle(id); }));
 }
 
 void Application::ReportConnectionOutcome(
@@ -722,6 +739,7 @@ void Application::ReportConnectionOutcome(
                   *selected_connection_) != outcome.replaced_.end()) {
         selected_connection_.reset();
     }
+    RefreshNodeViews(outcome.retyped_nodes_);
     if (outcome.Succeeded() || outcome.error_.empty()) {
         return;
     }
@@ -735,7 +753,7 @@ void Application::ReportConnectionOutcome(
                 outcome.faulty_pin_->part_ == ui::HitPart::kInputPin);
         }
     }
-    ShowError(outcome.error_);
+    ShowBlockedEdit(outcome.error_, outcome.blocking_connections_);
 }
 
 void Application::HandleLinkDrop() {
@@ -799,9 +817,10 @@ void Application::CreateLinkedNode(const ui::NodePickerEntry &entry,
         }
     }
 
-    const ui::ConnectionOutcome kOutcome =
-        ui::LinkNewNode(graph_, drop.pin_, *kNode, *entry.pin_,
-                        [this](core::DataType type) { return TypeName(type); });
+    const ui::ConnectionOutcome kOutcome = ui::LinkNewNode(
+        graph_, drop.pin_, *kNode, *entry.pin_,
+        [this](core::DataType type) { return TypeName(type); }, NodeList(),
+        [this](core::NodeId id) { return NodeTitle(id); });
     if (!kOutcome.Succeeded()) {
         // LinkNewNode removed the node: its view goes too.
         renderer_.node_canvas_.RemoveMissingNodes(graph_);
@@ -838,20 +857,20 @@ void Application::SelectConnectionAt(utils::WrappedVector2 world) {
 }
 
 void Application::DeleteSelection() {
+    std::vector<core::ConnectionId> connections;
     if (selected_connection_) {
-        graph_.Disconnect(*selected_connection_);
-        selected_connection_.reset();
+        connections.push_back(*selected_connection_);
     }
-
-    const std::vector<core::NodeId> kSelected =
-        renderer_.node_canvas_.SelectedNodes();
-    if (kSelected.empty()) {
+    const ui::RemovalOutcome kOutcome = ui::RequestRemoval(
+        graph_, NodeList(), connections, renderer_.node_canvas_.SelectedNodes(),
+        [this](core::DataType type) { return TypeName(type); },
+        [this](core::NodeId id) { return NodeTitle(id); });
+    if (!kOutcome.applied_) {
+        ShowBlockedEdit(kOutcome.error_, kOutcome.blocking_connections_);
         return;
     }
-    // Graph::RemoveNode also removes every connection of the node.
-    for (const core::NodeId kId : kSelected) {
-        graph_.RemoveNode(kId);
-    }
+    selected_connection_.reset();
+    RefreshNodeViews(kOutcome.retyped_nodes_);
     renderer_.node_canvas_.RemoveMissingNodes(graph_);
 }
 
@@ -875,6 +894,7 @@ void Application::DuplicateSelection() {
 
         // Same type, pins and properties; no connection.
         const core::Node &copy = graph_.DuplicateNode(kId);
+        ui::ResolveCopiedNodes(graph_, NodeList(), {copy.Id()});
         renderer_.node_canvas_.AddNode(
             copy, std::move(title),
             {kBounds.x_ + kDuplicateOffset, kBounds.y_ + kDuplicateOffset});
@@ -919,15 +939,28 @@ void Application::PasteClipboard(utils::WrappedVector2 world_anchor) {
         return;
     }
 
+    std::vector<ui::PlacedNode> pasted_nodes =
+        clipboard_.Paste(graph_, world_anchor);
     std::vector<core::NodeId> pasted_ids;
-    for (ui::PlacedNode &pasted : clipboard_.Paste(graph_, world_anchor)) {
+    pasted_ids.reserve(pasted_nodes.size());
+    for (const ui::PlacedNode &pasted : pasted_nodes) {
+        pasted_ids.push_back(pasted.id_);
+    }
+    const std::size_t kDropped =
+        ui::ResolveCopiedNodes(graph_, NodeList(), pasted_ids);
+    if (kDropped > 0) {
+        ShowError(std::to_string(kDropped) +
+                  " liaison(s) non collée(s) : sans les nodes non copiés, les "
+                  "types ne correspondent plus.");
+    }
+
+    for (ui::PlacedNode &pasted : pasted_nodes) {
         const core::Node *node = graph_.GetNode(pasted.id_);
         if (node == nullptr) {
             continue;
         }
         renderer_.node_canvas_.AddNode(*node, std::move(pasted.title_),
                                        pasted.position_);
-        pasted_ids.push_back(pasted.id_);
     }
 
     // The pasted nodes become the selection, so they can be moved right away.

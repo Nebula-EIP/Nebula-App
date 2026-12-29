@@ -420,6 +420,26 @@ constexpr std::array<std::string_view, 97> kReservedWords = {
     return true;
 }
 
+/// Types C converts to each other in a computation.
+[[nodiscard]] bool IsArithmeticType(CValueType type) {
+    return type != CValueType::kVoid && type != CValueType::kString;
+}
+
+/// C's usual arithmetic conversions: bool and char are promoted to int.
+[[nodiscard]] CValueType ArithmeticResultType(
+    const std::vector<CValueType> &operands) {
+    CValueType result = CValueType::kInt;
+    for (const CValueType kOperand : operands) {
+        if (kOperand == CValueType::kDouble) {
+            return CValueType::kDouble;
+        }
+        if (kOperand == CValueType::kFloat) {
+            result = CValueType::kFloat;
+        }
+    }
+    return result;
+}
+
 [[nodiscard]] std::vector<core::NodeId> SortedNodeIds(
     const core::Graph &graph) {
     std::vector<core::NodeId> ids;
@@ -456,11 +476,9 @@ void AddUniqueNodeId(std::vector<core::NodeId> &list, core::NodeId id) {
            pin_name == "true" || pin_name == "false";
 }
 
-[[nodiscard]] CValueType ExpectedNodePinValueType(const core::Node &node,
-                                                  CNodeKind kind,
-                                                  const core::Pin &pin,
-                                                  bool is_input,
-                                                  CValueType fallback_type) {
+[[nodiscard]] CValueType ExpectedNodePinValueType(
+    const core::Node &node, CNodeKind kind, const core::Pin &pin, bool is_input,
+    CValueType fallback_type, const std::vector<CValueType> &input_types) {
     if (IsControlFlowPinName(pin.name_) &&
         !(kind == CNodeKind::kVariable &&
           (pin.name_ == "in" || pin.name_ == "out")) &&
@@ -500,10 +518,20 @@ void AddUniqueNodeId(std::vector<core::NodeId> &list, core::NodeId id) {
                 }
             }
             if (is_input) {
-                return IsLogicalOperator(op) ? CValueType::kBool : prop_type;
+                if (IsLogicalOperator(op)) {
+                    return CValueType::kBool;
+                }
+                // An arithmetic operand keeps the type connected to it.
+                return IsArithmeticType(prop_type) &&
+                               IsArithmeticType(fallback_type)
+                           ? fallback_type
+                           : prop_type;
             }
-            return (IsLogicalOperator(op) || IsComparisonOperator(op))
-                       ? CValueType::kBool
+            if (IsLogicalOperator(op) || IsComparisonOperator(op)) {
+                return CValueType::kBool;
+            }
+            return IsArithmeticType(prop_type)
+                       ? ArithmeticResultType(input_types)
                        : prop_type;
         }
         case CNodeKind::kFunctionInput:
@@ -661,6 +689,16 @@ std::optional<CValueType> CValidationCapability::ResolveDataType(
         default:
             return std::nullopt;
     }
+}
+
+std::vector<CValueType> CValidationCapability::InputValueTypes(
+    const core::Node &node) const {
+    std::vector<CValueType> types;
+    types.reserve(node.InputPins().size());
+    for (const core::Pin &pin : node.InputPins()) {
+        types.push_back(ResolveDataType(pin.type_).value_or(CValueType::kVoid));
+    }
+    return types;
 }
 
 std::string CValidationCapability::ResolveTypeName(core::DataType type) const {
@@ -842,6 +880,12 @@ void CValidationCapability::CheckOperatorProperties(
         op = *kParsedOp;
     }
 
+    // The operands may have other types than the type property: check the
+    // types really computed with.
+    const std::vector<CValueType> kInputTypes = InputValueTypes(node);
+    if (IsArithmeticType(value_type) && !kInputTypes.empty()) {
+        value_type = ArithmeticResultType(kInputTypes);
+    }
     if (!IsOperatorCompatibleWithType(op, value_type)) {
         core::capa::ValidationError err;
         err.type_ = core::capa::ValidationError::ErrorType::kIncompatibleValue;
@@ -986,11 +1030,13 @@ void CValidationCapability::CheckSingleConnection(
 
     if (kFromKind.has_value() && out_val_type.has_value()) {
         out_val_type = ExpectedNodePinValueType(
-            *k_from_node, *kFromKind, *k_out_pin, false, *out_val_type);
+            *k_from_node, *kFromKind, *k_out_pin, false, *out_val_type,
+            InputValueTypes(*k_from_node));
     }
     if (kToKind.has_value() && in_val_type.has_value()) {
-        in_val_type = ExpectedNodePinValueType(*k_to_node, *kToKind, *k_in_pin,
-                                               true, *in_val_type);
+        in_val_type =
+            ExpectedNodePinValueType(*k_to_node, *kToKind, *k_in_pin, true,
+                                     *in_val_type, InputValueTypes(*k_to_node));
     }
 
     const std::string kOutTypeName =

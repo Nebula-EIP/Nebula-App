@@ -89,6 +89,8 @@ struct DraggedPin {
  */
 [[nodiscard]] ConnectionOutcome LinkNewNode(
     core::Graph &graph, const HitResult &dragged, core::NodeId new_node,
-    const PickerPin &pin, const TypeNameResolver &type_name = {});
+    const PickerPin &pin, const TypeNameResolver &type_name = {},
+    const core::capa::INodeListCapability *nodes = nullptr,
+    const NodeTitleResolver &node_title = {});
 
 }  // namespace editor::ui

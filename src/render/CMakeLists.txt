@@ -11,6 +11,7 @@ add_library(neb_render
     ${CMAKE_SOURCE_DIR}/src/editor/ui/node_view.cpp
     ${CMAKE_SOURCE_DIR}/src/editor/ui/component_adapter.cpp
     ${CMAKE_SOURCE_DIR}/src/editor/ui/property_change.cpp
+    ${CMAKE_SOURCE_DIR}/src/editor/ui/type_propagation.cpp
 )
 
 target_include_directories(neb_render PUBLIC

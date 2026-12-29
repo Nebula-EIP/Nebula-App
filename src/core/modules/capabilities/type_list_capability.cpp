@@ -12,13 +12,16 @@
 #include "type_list_capability.hpp"
 
 #include <algorithm>
+#include <utility>
 
 #include "exception/capabilities_exception/type_list_capability_exception.hpp"
 
 namespace core::capa {
 
 TypeListCapability::TypeListCapability(
-    const std::vector<std::string_view> &types_list) {
+    const std::vector<std::string_view> &types_list,
+    std::vector<std::string_view> convertible_types)
+    : convertible_types_(std::move(convertible_types)) {
     auto pos = types_list.begin();
     unregistered_types_.reserve(types_list.size());
     registered_types_.reserve(types_list.size());
@@ -74,6 +77,20 @@ std::string_view TypeListCapability::TypeName(DataType type_id) const noexcept {
 std::span<const ITypeListCapability::TypeDefinition> TypeListCapability::Types()
     const noexcept {
     return registered_types_;
+}
+
+bool TypeListCapability::IsImplicitlyConvertible(DataType from,
+                                                 DataType to) const noexcept {
+    if (from == to) {
+        return true;
+    }
+    const auto kConverts = [this](DataType type) {
+        const auto kName = id_to_name_.find(type);
+        return kName != id_to_name_.end() &&
+               std::find(convertible_types_.begin(), convertible_types_.end(),
+                         kName->second) != convertible_types_.end();
+    };
+    return kConverts(from) && kConverts(to);
 }
 
 }  // namespace core::capa

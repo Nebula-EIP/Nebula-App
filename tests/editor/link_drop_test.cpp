@@ -243,6 +243,28 @@ TEST_F(LinkDropTest, PicksAndLinksConfiguredNodesInBothDirections) {
     EXPECT_EQ(kResolved.input_pins_[op->pin_->index_].type_, kBool);
 }
 
+TEST_F(LinkDropTest, TheLoadedModuleLetsOperandsMixTypes) {
+    const auto *typed_nodes =
+        dynamic_cast<const core::capa::IInputTypedNodeConfiguration *>(
+            module_->Nodes());
+    ASSERT_NE(typed_nodes, nullptr);
+    const core::DataType kInt = module_->Types()->TypeId("int");
+    const core::DataType kFloat = module_->Types()->TypeId("float");
+    const core::DataType kString = module_->Types()->TypeId("string");
+    EXPECT_TRUE(module_->Types()->IsImplicitlyConvertible(kInt, kFloat));
+    EXPECT_FALSE(module_->Types()->IsImplicitlyConvertible(kInt, kString));
+
+    const core::NodeId kOperator = Create("Operator");
+    const core::NodeId kLiteral = Create("Literal");
+    graph_.SetPinType(kLiteral, Pin(kLiteral, "out", false).pin_id_, false,
+                      kFloat);
+    const auto kOutcome = editor::ui::RequestConnection(
+        graph_, Pin(kLiteral, "out", false), Pin(kOperator, "left", true), {},
+        module_->Nodes());
+    ASSERT_TRUE(kOutcome.Succeeded()) << kOutcome.error_;
+    EXPECT_EQ(graph_.GetNode(kOperator)->OutputPins()[0].type_, kFloat);
+}
+
 TEST_F(LinkDropTest, UnknownTypeHasNoCandidates) {
     const auto kNode = Create("Literal");
     const auto kDragged =

@@ -13,18 +13,15 @@
 #pragma once
 
 #include <cstdint>
-#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "graph/graph.hpp"
 #include "node_view.hpp"
+#include "type_propagation.hpp"
 
 namespace editor::ui {
-
-/// Returns the display name of a data type (empty when unknown).
-using TypeNameResolver = std::function<std::string(core::DataType)>;
 
 /**
  * @brief One end of a possible connection, as the rules see it.
@@ -73,6 +70,11 @@ struct ConnectionOutcome {
     std::string error_;
     std::optional<HitResult> faulty_pin_;
     std::vector<core::ConnectionId> replaced_;
+    /// Nodes whose pins changed type to follow the new connection.
+    std::vector<core::NodeId> retyped_nodes_;
+    /// Existing connections that prevent the new one: a pin they use would
+    /// have to change type.
+    std::vector<core::ConnectionId> blocking_connections_;
 
     [[nodiscard]] bool Succeeded() const noexcept;
 };
@@ -85,20 +87,30 @@ struct ConnectionOutcome {
  * and replaces the one already on the input (an output can still feed
  * several inputs).
  *
+ * Both pins must have the same type, unless the module lets the input adapt
+ * (core::capa::IInputTypedNodeConfiguration): the input then takes the type of
+ * the output, and the nodes that depend on it are resolved again.
+ *
  * Rejected with a message when CheckConnectionRule refuses the pins (two
- * inputs, two outputs, a node linked to itself, mismatching types), and on
- * any other error raised by core::Graph::Connect.
+ * inputs, two outputs, a node linked to itself, mismatching types), when a
+ * pin further down the graph cannot follow a type change, and on any other
+ * error raised by core::Graph::Connect.
  *
  * @param graph The graph to connect in.
  * @param start The pin the drag started from.
  * @param end The pin the drag was released on.
  * @param type_name Resolves type names for the mismatch message. May be
  * empty, in which case types are shown by id.
+ * @param nodes Node list capability of the module. May be null: types must
+ * then match strictly.
+ * @param node_title Title of a node, for the messages.
  *
  * @return The outcome; the graph is left untouched on failure.
  */
 [[nodiscard]] ConnectionOutcome RequestConnection(
     core::Graph &graph, const HitResult &start, const HitResult &end,
-    const TypeNameResolver &type_name = {});
+    const TypeNameResolver &type_name = {},
+    const core::capa::INodeListCapability *nodes = nullptr,
+    const NodeTitleResolver &node_title = {});
 
 }  // namespace editor::ui

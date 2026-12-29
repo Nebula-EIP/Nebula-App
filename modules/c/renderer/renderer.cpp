@@ -328,10 +328,19 @@ ComponentList BinaryExpression(core::NodeId node_id, core::NodeType,
         }
     };
     components.emplace_back(std::move(select));
-    components.emplace_back(
+    core::capa::Select type_select =
         TypeSelect(properties, [node_id, update](const std::string &type) {
             Set(node_id, c_properties::kType, type, update);
-        }));
+        });
+    // The connected operands decide: show the result, nothing to choose.
+    if (const auto kComputed =
+            Read<std::string>(properties, c_properties::kComputedType);
+        kComputed != nullptr) {
+        type_select.selected_index_ =
+            IndexOf(*kComputed, c_module::renderer::kValueTypes);
+        type_select.enabled_ = false;
+    }
+    components.emplace_back(std::move(type_select));
     return components;
 }
 
