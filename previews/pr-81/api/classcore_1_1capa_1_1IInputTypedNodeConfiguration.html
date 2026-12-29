@@ -104,11 +104,57 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a686ddfa60ead707973b33ec7fc160aeb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the configuration of a node instance for its properties and its connected inputs.  <br /></td></tr>
 <tr class="memitem:a7233b7b1c362b3f30b208a05e4c82fab" id="r_a7233b7b1c362b3f30b208a05e4c82fab"><td class="memItemLeft" align="right" valign="top">virtual std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7233b7b1c362b3f30b208a05e4c82fab">InputRefusalReason</a> (<a class="el" href="datatypes_8hpp.html#ac33d443a97695102eb7520cef73f9cee">NodeType</a> type, const PropertyMap &amp;properties, <a class="el" href="datatypes_8hpp.html#a130da6a81f673ee59ea7506e68beb7a5">DataType</a> refused) const</td></tr>
 <tr class="memdesc:a7233b7b1c362b3f30b208a05e4c82fab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Explains to the user why the inputs of a node refuse a type.  <br /></td></tr>
+<tr class="memitem:a632bdc1e98c3f60548d9c61ae8bd59a0" id="r_a632bdc1e98c3f60548d9c61ae8bd59a0"><td class="memItemLeft" align="right" valign="top">virtual PropertyMap&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a632bdc1e98c3f60548d9c61ae8bd59a0">DisplayProperties</a> (<a class="el" href="datatypes_8hpp.html#ac33d443a97695102eb7520cef73f9cee">NodeType</a> type, const PropertyMap &amp;properties, const std::vector&lt; <a class="el" href="datatypes_8hpp.html#a130da6a81f673ee59ea7506e68beb7a5">DataType</a> &gt; &amp;connected_types) const</td></tr>
+<tr class="memdesc:a632bdc1e98c3f60548d9c61ae8bd59a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the properties to show in the fields of a node.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Optional interface for modules with nodes whose pins depend on what is connected to their inputs (a C operator computes in float as soon as one operand is a float). </p>
 <p>The editor asks again each time an input is connected or disconnected, or when the type of a connected output changes. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a632bdc1e98c3f60548d9c61ae8bd59a0" name="a632bdc1e98c3f60548d9c61ae8bd59a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a632bdc1e98c3f60548d9c61ae8bd59a0">&#9670;&#160;</a></span>DisplayProperties()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual PropertyMap core::capa::IInputTypedNodeConfiguration::DisplayProperties </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="datatypes_8hpp.html#ac33d443a97695102eb7520cef73f9cee">NodeType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const PropertyMap &amp;</td>          <td class="paramname"><span class="paramname"><em>properties</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="datatypes_8hpp.html#a130da6a81f673ee59ea7506e68beb7a5">DataType</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>connected_types</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the properties to show in the fields of a node. </p>
+<p>Lets a field show what the connections make of a setting (the type an operator really computes in). Only the display changes: the result is passed to the renderer capability and never stored in the node.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">connected_types</td><td>Same as ResolveConnectedNode.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The properties of the node, as is by default. </dd></dl>
+
+</div>
+</div>
 <a id="a7233b7b1c362b3f30b208a05e4c82fab" name="a7233b7b1c362b3f30b208a05e4c82fab"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7233b7b1c362b3f30b208a05e4c82fab">&#9670;&#160;</a></span>InputRefusalReason()</h2>
 

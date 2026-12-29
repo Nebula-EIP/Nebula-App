@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"structcore_1_1capa_1_1Button.html#abb6b596f24d0af304971ba9dffbe6516":[0,0,0,0,18,2],
 "structcore_1_1capa_1_1Checkbox.html":[0,0,0,0,22],
 "structcore_1_1capa_1_1Checkbox.html#a9980a20d702aec7bdd7a49e33e0d96f7":[0,0,0,0,22,1],
 "structcore_1_1capa_1_1Checkbox.html#a9f4b4d53f6b9837cd31aa81d71f3c87a":[0,0,0,0,22,2],

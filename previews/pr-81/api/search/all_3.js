@@ -15,10 +15,12 @@ var searchData=
   ['disconnectinputpin_12',['DisconnectInputPin',['../classcore_1_1Graph.html#a19140dfed5cfbbdabf5db847a6cc6674',1,'core::Graph']]],
   ['disconnectnode_13',['DisconnectNode',['../classcore_1_1Graph.html#adff9624ebcd331054671e0622d186fba',1,'core::Graph']]],
   ['disconnectoutputpin_14',['DisconnectOutputPin',['../classcore_1_1Graph.html#ad99f89d704f2f58ae9a037654e92e18e',1,'core::Graph']]],
-  ['double_5fclick_5f_15',['double_click_',['../structeditor_1_1ui_1_1ComponentInput.html#a214799eadafda35038d6a585f20b5490',1,'editor::ui::ComponentInput']]],
-  ['draggedpin_16',['DraggedPin',['../structeditor_1_1ui_1_1DraggedPin.html',1,'editor::ui']]],
-  ['draw_17',['Draw',['../classeditor_1_1ui_1_1ComponentAdapter.html#acb75009d38755f2d3557110cd8934a15',1,'editor::ui::ComponentAdapter::Draw()'],['../classeditor_1_1ui_1_1ContextMenu.html#a091741b1b3336519a5a468d4c10fe453',1,'editor::ui::ContextMenu::Draw()'],['../classeditor_1_1ui_1_1NodeCanvas.html#a3daeed3e97c3e611787fc2c41d58a763',1,'editor::ui::NodeCanvas::Draw()'],['../classeditor_1_1ui_1_1NodeView.html#a8a77f6dc5417b263b26cbe22afdc2482',1,'editor::ui::NodeView::Draw()'],['../classeditor_1_1ui_1_1NotificationStack.html#af5f473ae62cf0860bfaa2835b5f03ad2',1,'editor::ui::NotificationStack::Draw()'],['../classeditor_1_1ui_1_1TopBar.html#aa57e78b82e74837fce86d9e524d0a3ec',1,'editor::ui::TopBar::Draw()']]],
-  ['draw_5fnode_5fcontent_5f_18',['draw_node_content_',['../structrender_1_1FrameCallbacks.html#afff53b7579f22a2444181f1ba4a645b1',1,'render::FrameCallbacks']]],
-  ['duplicatenode_19',['DuplicateNode',['../classcore_1_1Graph.html#ab766a9e73e8638911e0461333e70a915',1,'core::Graph']]],
-  ['duplicatetypenameexception_20',['DuplicateTypeNameException',['../classcore_1_1DuplicateTypeNameException.html',1,'core']]]
+  ['displayedproperties_15',['DisplayedProperties',['../type__propagation_8cpp.html#a603e564735fc5250a3adb305114b0183',1,'editor::ui']]],
+  ['displayproperties_16',['DisplayProperties',['../classcore_1_1capa_1_1IInputTypedNodeConfiguration.html#a632bdc1e98c3f60548d9c61ae8bd59a0',1,'core::capa::IInputTypedNodeConfiguration']]],
+  ['double_5fclick_5f_17',['double_click_',['../structeditor_1_1ui_1_1ComponentInput.html#a214799eadafda35038d6a585f20b5490',1,'editor::ui::ComponentInput']]],
+  ['draggedpin_18',['DraggedPin',['../structeditor_1_1ui_1_1DraggedPin.html',1,'editor::ui']]],
+  ['draw_19',['Draw',['../classeditor_1_1ui_1_1ComponentAdapter.html#acb75009d38755f2d3557110cd8934a15',1,'editor::ui::ComponentAdapter::Draw()'],['../classeditor_1_1ui_1_1ContextMenu.html#a091741b1b3336519a5a468d4c10fe453',1,'editor::ui::ContextMenu::Draw()'],['../classeditor_1_1ui_1_1NodeCanvas.html#a3daeed3e97c3e611787fc2c41d58a763',1,'editor::ui::NodeCanvas::Draw()'],['../classeditor_1_1ui_1_1NodeView.html#a8a77f6dc5417b263b26cbe22afdc2482',1,'editor::ui::NodeView::Draw()'],['../classeditor_1_1ui_1_1NotificationStack.html#af5f473ae62cf0860bfaa2835b5f03ad2',1,'editor::ui::NotificationStack::Draw()'],['../classeditor_1_1ui_1_1TopBar.html#aa57e78b82e74837fce86d9e524d0a3ec',1,'editor::ui::TopBar::Draw()']]],
+  ['draw_5fnode_5fcontent_5f_20',['draw_node_content_',['../structrender_1_1FrameCallbacks.html#afff53b7579f22a2444181f1ba4a645b1',1,'render::FrameCallbacks']]],
+  ['duplicatenode_21',['DuplicateNode',['../classcore_1_1Graph.html#ab766a9e73e8638911e0461333e70a915',1,'core::Graph']]],
+  ['duplicatetypenameexception_22',['DuplicateTypeNameException',['../classcore_1_1DuplicateTypeNameException.html',1,'core']]]
 ];

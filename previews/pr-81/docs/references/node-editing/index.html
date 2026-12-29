@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.9.2">
 <title data-rh="true">Node Editing | Nebula Docs</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://nebula-eip.github.io/Nebula-App/previews/pr-81/img/nebula-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://nebula-eip.github.io/Nebula-App/previews/pr-81/img/nebula-social-card.jpg"><meta data-rh="true" property="og:url" content="https://nebula-eip.github.io/Nebula-App/previews/pr-81/docs/references/node-editing"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Node Editing | Nebula Docs"><meta data-rh="true" name="description" content="How a node&#x27;s values and settings are edited in the editor. The fields are"><meta data-rh="true" property="og:description" content="How a node&#x27;s values and settings are edited in the editor. The fields are"><link data-rh="true" rel="icon" href="/Nebula-App/previews/pr-81/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://nebula-eip.github.io/Nebula-App/previews/pr-81/docs/references/node-editing"><link data-rh="true" rel="alternate" href="https://nebula-eip.github.io/Nebula-App/previews/pr-81/docs/references/node-editing" hreflang="en"><link data-rh="true" rel="alternate" href="https://nebula-eip.github.io/Nebula-App/previews/pr-81/docs/references/node-editing" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Node Editing","item":"https://nebula-eip.github.io/Nebula-App/previews/pr-81/docs/references/node-editing"}]}</script><link rel="stylesheet" href="/Nebula-App/previews/pr-81/assets/css/styles.f7adfd7b.css">
-<script src="/Nebula-App/previews/pr-81/assets/js/runtime~main.ff760b06.js" defer="defer"></script>
+<script src="/Nebula-App/previews/pr-81/assets/js/runtime~main.7447740f.js" defer="defer"></script>
 <script src="/Nebula-App/previews/pr-81/assets/js/main.4944cb93.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
@@ -80,7 +80,7 @@ the node.</li>
 <li class="">Out of scope: undo inside a field, multi-line input.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="c-module">C module<a href="#c-module" class="hash-link" aria-label="Direct link to C module" title="Direct link to C module" translate="no">​</a></h2>
-<table><thead><tr><th>Node</th><th>Fields</th></tr></thead><tbody><tr><td>Variable</td><td>Nom (C++ identifier), Type</td></tr><tr><td>Literal</td><td>Valeur (depends on the type), Type</td></tr><tr><td>Operator</td><td>Opérateur: <code>+ - * / %</code>, comparisons, <code>&amp;&amp;</code>, <code>||</code>; Type (of the operands that are not connected)</td></tr><tr><td>Condition</td><td>Condition (checkbox)</td></tr><tr><td>Function</td><td>Nom (C++ identifier)</td></tr><tr><td>Loop and others</td><td>none</td></tr></tbody></table>
+<table><thead><tr><th>Node</th><th>Fields</th></tr></thead><tbody><tr><td>Variable</td><td>Nom (C++ identifier), Type</td></tr><tr><td>Literal</td><td>Valeur (depends on the type), Type</td></tr><tr><td>Operator</td><td>Opérateur: <code>+ - * / %</code>, comparisons, <code>&amp;&amp;</code>, <code>||</code>; Type (computed type, locked, once an operand is connected)</td></tr><tr><td>Condition</td><td>Condition (checkbox)</td></tr><tr><td>Function</td><td>Nom (C++ identifier)</td></tr><tr><td>Loop and others</td><td>none</td></tr></tbody></table>
 <ul>
 <li class="">Types: <code>int</code>, <code>float</code>, <code>bool</code>, <code>char</code>, <code>string</code>, stored as text in property
 <code>kType</code> (5). A missing or unknown type means <code>int</code>.</li>
@@ -115,6 +115,10 @@ and when switching the operator to <code>%</code>.</li>
 <li class="">An operand that is not connected has the type of the <strong>Type</strong> field (<code>int</code> by
 default). With Type <code>string</code>, both operands must be strings (<code>+</code> and
 comparisons). <code>void</code> is always refused.</li>
+<li class="">As soon as an operand is connected, the <strong>Type</strong> field shows the type the
+operator <strong>computes in</strong> (<code>float</code> if an operand is <code>float</code>, else <code>int</code>) and is
+locked. The stored choice comes back once the links are removed. Module side:
+<code>IInputTypedNodeConfiguration::DisplayProperties</code>, display only.</li>
 </ul>
 <p>Every other node still requires strictly equal types.</p>
 <p>How it works:</p>

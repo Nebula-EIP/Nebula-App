@@ -224,6 +224,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a87ac8533be705649f8583c99ed866577" id="r_a87ac8533be705649f8583c99ed866577"><td class="memItemLeft" align="right" valign="top"><a id="a87ac8533be705649f8583c99ed866577" name="a87ac8533be705649f8583c99ed866577"></a>
 std::vector&lt; <a class="el" href="datatypes_8hpp.html#a5a849bfdbf83b132b9499e5502e7a912">core::ConnectionId</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>editor::ui::BlockingConnections</b> (const std::vector&lt; <a class="el" href="structeditor_1_1ui_1_1TypeConflict.html">TypeConflict</a> &gt; &amp;conflicts)</td></tr>
 <tr class="memdesc:a87ac8533be705649f8583c99ed866577"><td class="mdescLeft">&#160;</td><td class="mdescRight">The existing connections of the conflicts, each listed once. <br /></td></tr>
+<tr class="memitem:a603e564735fc5250a3adb305114b0183" id="r_a603e564735fc5250a3adb305114b0183"><td class="memItemLeft" align="right" valign="top">core::PropertyMap&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="type__propagation_8cpp.html#a603e564735fc5250a3adb305114b0183">editor::ui::DisplayedProperties</a> (const <a class="el" href="classcore_1_1Graph.html">core::Graph</a> &amp;graph, const <a class="el" href="classcore_1_1capa_1_1INodeListCapability.html">core::capa::INodeListCapability</a> *nodes, const <a class="el" href="classcore_1_1Node.html">core::Node</a> &amp;node)</td></tr>
+<tr class="memdesc:a603e564735fc5250a3adb305114b0183"><td class="mdescLeft">&#160;</td><td class="mdescRight">Properties to show in the fields of a node: its own, completed by the module according to what is connected (<a class="el" href="classcore_1_1capa_1_1IInputTypedNodeConfiguration.html#a632bdc1e98c3f60548d9c61ae8bd59a0" title="Get the properties to show in the fields of a node.">core::capa::IInputTypedNodeConfiguration::DisplayProperties</a>).  <br /></td></tr>
 <tr class="memitem:ab3b5cf21fbfc4aa0a109e3b669402429" id="r_ab3b5cf21fbfc4aa0a109e3b669402429"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structeditor_1_1ui_1_1RemovalOutcome.html">RemovalOutcome</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="type__propagation_8cpp.html#ab3b5cf21fbfc4aa0a109e3b669402429">editor::ui::RequestRemoval</a> (<a class="el" href="classcore_1_1Graph.html">core::Graph</a> &amp;graph, const <a class="el" href="classcore_1_1capa_1_1INodeListCapability.html">core::capa::INodeListCapability</a> *nodes, const std::vector&lt; <a class="el" href="datatypes_8hpp.html#a5a849bfdbf83b132b9499e5502e7a912">core::ConnectionId</a> &gt; &amp;connections, const std::vector&lt; <a class="el" href="datatypes_8hpp.html#a566a09b67984389a9c882a3c276c0abd">core::NodeId</a> &gt; &amp;node_ids, const <a class="el" href="#a092369e4dff98f35d925f96d1308dcc8">TypeNameResolver</a> &amp;type_name={}, const <a class="el" href="#a8e50fc5225c91aff0c025b8f03e2abda">NodeTitleResolver</a> &amp;node_title={})</td></tr>
 <tr class="memdesc:ab3b5cf21fbfc4aa0a109e3b669402429"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes connections and nodes, and resolves again the nodes that lose an input.  <br /></td></tr>
 <tr class="memitem:a73247e96f388d6e487cbd1c9cfb65c95" id="r_a73247e96f388d6e487cbd1c9cfb65c95"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="type__propagation_8cpp.html#a73247e96f388d6e487cbd1c9cfb65c95">editor::ui::ResolveCopiedNodes</a> (<a class="el" href="classcore_1_1Graph.html">core::Graph</a> &amp;graph, const <a class="el" href="classcore_1_1capa_1_1INodeListCapability.html">core::capa::INodeListCapability</a> *nodes, const std::vector&lt; <a class="el" href="datatypes_8hpp.html#a566a09b67984389a9c882a3c276c0abd">core::NodeId</a> &gt; &amp;copies)</td></tr>
@@ -282,6 +284,48 @@ std::vector&lt; <a class="el" href="datatypes_8hpp.html#a5a849bfdbf83b132b9499e5
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">edited_node</td><td>Node the user is editing: its title is left out. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a603e564735fc5250a3adb305114b0183" name="a603e564735fc5250a3adb305114b0183"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a603e564735fc5250a3adb305114b0183">&#9670;&#160;</a></span>DisplayedProperties()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">core::PropertyMap editor::ui::DisplayedProperties </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classcore_1_1Graph.html">core::Graph</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>graph</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classcore_1_1capa_1_1INodeListCapability.html">core::capa::INodeListCapability</a> *</td>          <td class="paramname"><span class="paramname"><em>nodes</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classcore_1_1Node.html">core::Node</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>node</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Properties to show in the fields of a node: its own, completed by the module according to what is connected (<a class="el" href="classcore_1_1capa_1_1IInputTypedNodeConfiguration.html#a632bdc1e98c3f60548d9c61ae8bd59a0" title="Get the properties to show in the fields of a node.">core::capa::IInputTypedNodeConfiguration::DisplayProperties</a>). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">nodes</td><td>Node list capability of the module (may be null). </td></tr>
   </table>
   </dd>
 </dl>

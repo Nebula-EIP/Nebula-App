@@ -121,8 +121,9 @@ var NAVTREEINDEX0 =
 "classcore_1_1capa_1_1IImporterCapability.html":[0,0,0,0,8],
 "classcore_1_1capa_1_1IImporterCapability.html#a79b3c331b202717697e386b1e23ed42d":[0,0,0,0,8,0],
 "classcore_1_1capa_1_1IInputTypedNodeConfiguration.html":[0,0,0,0,14],
-"classcore_1_1capa_1_1IInputTypedNodeConfiguration.html#a686ddfa60ead707973b33ec7fc160aeb":[0,0,0,0,14,1],
-"classcore_1_1capa_1_1IInputTypedNodeConfiguration.html#a7233b7b1c362b3f30b208a05e4c82fab":[0,0,0,0,14,0],
+"classcore_1_1capa_1_1IInputTypedNodeConfiguration.html#a632bdc1e98c3f60548d9c61ae8bd59a0":[0,0,0,0,14,0],
+"classcore_1_1capa_1_1IInputTypedNodeConfiguration.html#a686ddfa60ead707973b33ec7fc160aeb":[0,0,0,0,14,2],
+"classcore_1_1capa_1_1IInputTypedNodeConfiguration.html#a7233b7b1c362b3f30b208a05e4c82fab":[0,0,0,0,14,1],
 "classcore_1_1capa_1_1INodeListCapability.html":[0,0,0,0,12],
 "classcore_1_1capa_1_1INodeListCapability.html#a14cb6a1c8c61c21622ad41f6d2b99fce":[0,0,0,0,12,3],
 "classcore_1_1capa_1_1INodeListCapability.html#a3fe515bdf1fef460a94d5ef00bb05e26":[0,0,0,0,12,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "classeditor_1_1ui_1_1NodePicker.html#a4f22847e0998655aad551eceab0ac6e8":[0,0,1,2,16,13],
 "classeditor_1_1ui_1_1NodePicker.html#a6b041a378ebaaa673b06b2ece4b0630d":[0,0,1,2,16,6],
 "classeditor_1_1ui_1_1NodePicker.html#a6dc3dfc07e874b0e900b6acdde2cc987":[0,0,1,2,16,3],
-"classeditor_1_1ui_1_1NodePicker.html#a90b0443c4faf9a841ed5a06fa7536c1e":[0,0,1,2,16,7],
-"classeditor_1_1ui_1_1NodePicker.html#a951c2606ba69c46852d8df522b462a01":[0,0,1,2,16,12]
+"classeditor_1_1ui_1_1NodePicker.html#a90b0443c4faf9a841ed5a06fa7536c1e":[0,0,1,2,16,7]
 };
